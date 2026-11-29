@@ -177,8 +177,7 @@ if ($action && in_array($action, ['random', 'next', 'prev', 'previous', 'list', 
                     <p><strong>Collections</strong></p>
                     <p>
                         <a href="/jots/">Jots</a> • 
-                        <a href="/lists/">Lists</a> • 
-                        <a href="/tools/">Tools</a>
+                        <a href="/lists/">Lists</a>
                     </p>
                     <p>
                         <a href="/notes/">Notes</a> • 
