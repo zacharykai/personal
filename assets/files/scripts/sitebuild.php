@@ -1054,25 +1054,27 @@ function bake_static_sitemap(string $site_dir, string $base_url): void {
             $subcat_has_subsub = !empty($subcat['subsubcategories']);
             if (!$subcat_has_direct && !$subcat_has_subsub) continue;
 
-            $sections .= '                    <h3 id="' . $e($subcat_key) . '">' . $e($subcat['title']) . "</h3>\n";
+            $sections .= '                    <details id="' . $e($subcat_key) . "\">\n";
+            $sections .= '                        <summary><h3>' . $e($subcat['title']) . "</h3></summary>\n";
             if ($subcat_has_direct) {
-                $sections .= "                    <ul>\n";
+                $sections .= "                        <ul>\n";
                 foreach ($subcat['urls'] as $page) {
-                    $sections .= '                        <li><a href="' . $e($page['url']) . '">' . $e($page['title']) . '</a>: ' . $e($page['content']) . "</li>\n";
+                    $sections .= '                            <li><a href="' . $e($page['url']) . '">' . $e($page['title']) . '</a>: ' . $e($page['content']) . "</li>\n";
                 }
-                $sections .= "                    </ul>\n";
+                $sections .= "                        </ul>\n";
             }
             if ($subcat_has_subsub) {
                 foreach ($subcat['subsubcategories'] as $subsubcat_key => $subsubcat) {
                     if (empty($subsubcat['urls'])) continue;
-                    $sections .= '                    <h4 id="' . $e($subsubcat_key) . '">' . $e($subsubcat['title']) . "</h4>\n";
-                    $sections .= "                    <ul>\n";
+                    $sections .= '                        <h4 id="' . $e($subsubcat_key) . '">' . $e($subsubcat['title']) . "</h4>\n";
+                    $sections .= "                        <ul>\n";
                     foreach ($subsubcat['urls'] as $page) {
-                        $sections .= '                        <li><a href="' . $e($page['url']) . '">' . $e($page['title']) . '</a>: ' . $e($page['content']) . "</li>\n";
+                        $sections .= '                            <li><a href="' . $e($page['url']) . '">' . $e($page['title']) . '</a>: ' . $e($page['content']) . "</li>\n";
                     }
-                    $sections .= "                    </ul>\n";
+                    $sections .= "                        </ul>\n";
                 }
             }
+            $sections .= "                    </details>\n";
         }
 
         $sections .= "                </section>\n";
