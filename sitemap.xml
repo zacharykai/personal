@@ -105,6 +105,78 @@
     </url>
 
     <url>
+        <!-- Arenaroll -->
+        <zk:title>Arenaroll</zk:title>
+        <loc>https://zacharykai.net/arenaroll</loc>
+        <lastmod>2026-11-30</lastmod>
+        <zk:content>my favorite Are.na channels, with RSS.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:subsubcategory>curated</zk:subsubcategory>
+        <zk:tags>resources</zk:tags>
+    </url>
+
+    <url>
+        <!-- Blogroll -->
+        <zk:title>Blogroll</zk:title>
+        <loc>https://zacharykai.net/blogroll</loc>
+        <lastmod>2026-11-30</lastmod>
+        <zk:content>blogs and microblogs I recommend, sorted by topic, with RSS.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:subsubcategory>curated</zk:subsubcategory>
+        <zk:tags>resources</zk:tags>
+    </url>
+
+    <url>
+        <!-- Comicroll -->
+        <zk:title>Comicroll</zk:title>
+        <loc>https://zacharykai.net/comicroll</loc>
+        <lastmod>2026-11-30</lastmod>
+        <zk:content>webcomics I recommend, sorted by genre, with RSS.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:subsubcategory>curated</zk:subsubcategory>
+        <zk:tags>resources</zk:tags>
+    </url>
+
+    <url>
+        <!-- Newsletters -->
+        <zk:title>Newsletters</zk:title>
+        <loc>https://zacharykai.net/newsletters</loc>
+        <lastmod>2026-11-30</lastmod>
+        <zk:content>newsletters I recommend, sorted by topic, with RSS.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:subsubcategory>curated</zk:subsubcategory>
+        <zk:tags>resources</zk:tags>
+    </url>
+
+    <url>
+        <!-- Podroll -->
+        <zk:title>Podroll</zk:title>
+        <loc>https://zacharykai.net/podroll</loc>
+        <lastmod>2026-11-30</lastmod>
+        <zk:content>podcasts I recommend, with RSS.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:subsubcategory>curated</zk:subsubcategory>
+        <zk:tags>resources</zk:tags>
+    </url>
+
+    <url>
+        <!-- Vlogroll -->
+        <zk:title>Vlogroll</zk:title>
+        <loc>https://zacharykai.net/vlogroll</loc>
+        <lastmod>2026-11-30</lastmod>
+        <zk:content>YouTube channels I recommend, sorted by theme, with RSS.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:subsubcategory>curated</zk:subsubcategory>
+        <zk:tags>resources</zk:tags>
+    </url>
+
+    <url>
         <!-- Bookmarks -->
         <zk:title>Bookmarks</zk:title>
         <loc>https://zacharykai.net/bookmarks</loc>
@@ -150,6 +222,18 @@
         <zk:subcategory>collections</zk:subcategory>
         <zk:subsubcategory>curated</zk:subsubcategory>
         <zk:tags>community,indieweb</zk:tags>
+    </url>
+
+    <url>
+        <!-- Calendar -->
+        <zk:title>Calendar</zk:title>
+        <loc>https://zacharykai.net/calendar</loc>
+        <lastmod>2026-11-30</lastmod>
+        <zk:content>fan days I mark every year.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:subsubcategory>curated</zk:subsubcategory>
+        <zk:tags>indieweb</zk:tags>
     </url>
 
     <url>
