@@ -620,6 +620,17 @@
     </url>
 
     <url>
+        <!-- Nope -->
+        <zk:title>Nope</zk:title>
+        <loc>https://zacharykai.net/nope</loc>
+        <lastmod>2026-12-01</lastmod>
+        <zk:content>Things I won't do, things I'd rather not, and words I'm tired of hearing.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+        <zk:tags>personal</zk:tags>
+    </url>
+
+    <url>
         <!-- Now -->
         <zk:title>Now</zk:title>
         <loc>https://zacharykai.net/now</loc>
