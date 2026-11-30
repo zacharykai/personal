@@ -640,6 +640,17 @@
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>personal</zk:tags>
     </url>
+
+    <url>
+        <!-- Profile Pictures -->
+        <zk:title>Profile Pictures</zk:title>
+        <loc>https://zacharykai.net/pfp</loc>
+        <lastmod>2026-12-01</lastmod>
+        <zk:content>Every profile picture I've used to represent myself online, and when.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+        <zk:tags>personal</zk:tags>
+    </url>
     
     <url>
         <!-- Green -->
