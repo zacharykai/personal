@@ -237,6 +237,17 @@
     </url>
 
     <url>
+        <!-- Carry -->
+        <zk:title>Carry</zk:title>
+        <loc>https://zacharykai.net/carry</loc>
+        <lastmod>2026-11-30</lastmod>
+        <zk:content>what lives in my pockets and bag each day.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+        <zk:tags>indieweb</zk:tags>
+    </url>
+
+    <url>
         <!-- Changelog -->
         <zk:title>Changelog</zk:title>
         <loc>https://zacharykai.net/changelog</loc>
@@ -889,7 +900,7 @@
         <zk:title>Uses</zk:title>
         <loc>https://zacharykai.net/uses</loc>
         <lastmod>2025-12-17</lastmod>
-        <zk:content>the tech tooks I use + referral links for services I find useful (and you might too!)</zk:content>
+        <zk:content>the tech tools I use + referral links for services I find useful (and you might too!)</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>resources,indieweb</zk:tags>
