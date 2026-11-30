@@ -609,6 +609,17 @@
     </url>
     
     <url>
+        <!-- Green -->
+        <zk:title>Green</zk:title>
+        <loc>https://zacharykai.net/green</loc>
+        <lastmod>2026-11-30</lastmod>
+        <zk:content>how i try to tread lightly: getting around, stuff, waste, food, energy, this site's footprint, and where i fall short.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+        <zk:tags>environment</zk:tags>
+    </url>
+
+    <url>
         <!-- Photos -->
         <zk:title>Photos</zk:title>
         <loc>https://zacharykai.net/photos</loc>
