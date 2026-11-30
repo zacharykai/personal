@@ -624,7 +624,18 @@
         <zk:title>Hats</zk:title>
         <loc>https://zacharykai.net/hats</loc>
         <lastmod>2026-11-30</lastmod>
-        <zk:content>my one hat: how i came to wear a fedora, and the badges and feathers on it.</zk:content>
+        <zk:content>my one hat: how I came to wear a fedora, and the badges and feathers on it.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+        <zk:tags>personal</zk:tags>
+    </url>
+
+    <url>
+        <!-- Hills -->
+        <zk:title>Hills I’ll Die On</zk:title>
+        <loc>https://zacharykai.net/hills</loc>
+        <lastmod>2026-11-30</lastmod>
+        <zk:content>the strongly held inconsequential opinions I’ll defend far harder than they deserve.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>personal</zk:tags>
