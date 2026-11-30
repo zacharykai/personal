@@ -354,6 +354,17 @@
     </url>
 
     <url>
+        <!-- Death -->
+        <zk:title>Death</zk:title>
+        <loc>https://zacharykai.net/death</loc>
+        <lastmod>2026-11-30</lastmod>
+        <zk:content>what i would like to happen after i die.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+        <zk:tags>personal</zk:tags>
+    </url>
+
+    <url>
         <!-- Defaults -->
         <zk:title>Defaults</zk:title>
         <loc>https://zacharykai.net/defaults</loc>
