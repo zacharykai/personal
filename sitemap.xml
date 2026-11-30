@@ -49,6 +49,18 @@
     </url>
 
     <url>
+        <!-- Caw -->
+        <zk:title>Caw</zk:title>
+        <loc>https://zacharykai.net/caw</loc>
+        <lastmod>2026-11-30</lastmod>
+        <zk:content>caw.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>site_info</zk:subcategory>
+        <zk:subsubcategory>about_site</zk:subsubcategory>
+        <zk:tags>indieweb</zk:tags>
+    </url>
+
+    <url>
         <!-- Art -->
         <zk:title>Art</zk:title>
         <loc>https://zacharykai.net/art</loc>
