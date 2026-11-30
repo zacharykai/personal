@@ -642,6 +642,17 @@
     </url>
 
     <url>
+        <!-- POSSE -->
+        <zk:title>POSSE</zk:title>
+        <loc>https://zacharykai.net/posse</loc>
+        <lastmod>2026-12-01</lastmod>
+        <zk:content>How I publish: here first, syndicated elsewhere later.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+        <zk:tags>personal</zk:tags>
+    </url>
+
+    <url>
         <!-- Profile Pictures -->
         <zk:title>Profile Pictures</zk:title>
         <loc>https://zacharykai.net/pfp</loc>
