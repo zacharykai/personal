@@ -1135,7 +1135,7 @@ function bake_static_sitemap(string $site_dir, string $base_url): void {
                 </nav>
             </header>
 
-            <p class="smalltext">Est. 2019</p>
+            <p class="smalltext">Est. 2024</p>
 
         </aside>
 
@@ -1328,7 +1328,7 @@ function bake_static_tags(string $site_dir, string $base_url): void {
                 </nav>
             </header>
 
-            <p class="smalltext">Est. 2019</p>
+            <p class="smalltext">Est. 2024</p>
 
         </aside>
 SIDEBAR;
@@ -1638,7 +1638,7 @@ function bake_static_notes_index(string $site_dir): void {
                 </nav>
             </header>
 
-            <p class="smalltext">Est. 2019</p>
+            <p class="smalltext">Est. 2024</p>
 
         </aside>
 
