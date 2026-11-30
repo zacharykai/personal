@@ -319,6 +319,17 @@
     </url>
 
     <url>
+        <!-- Concerts -->
+        <zk:title>Concerts</zk:title>
+        <loc>https://zacharykai.net/concerts</loc>
+        <lastmod>2026-11-30</lastmod>
+        <zk:content>the concerts and music festivals i've been to, by year.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+        <zk:tags>indieweb</zk:tags>
+    </url>
+
+    <url>
         <!-- Credits -->
         <zk:title>Credits</zk:title>
         <loc>https://zacharykai.net/credits</loc>
