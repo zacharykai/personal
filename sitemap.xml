@@ -444,6 +444,17 @@
     </url>
 
     <url>
+        <!-- Glossary -->
+        <zk:title>Glossary</zk:title>
+        <loc>https://zacharykai.net/glossary</loc>
+        <lastmod>2026-11-30</lastmod>
+        <zk:content>how i use words: the ones i avoid, the ones i lean on, the ones i made up, and what my formatting means.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:tags>indieweb,resources</zk:tags>
+    </url>
+
+    <url>
         <!-- Guestbook -->
         <zk:title>Guestbook</zk:title>
         <loc>https://zacharykai.net/guestbook</loc>
@@ -1057,11 +1068,11 @@
     </url>
 
     <url>
-        <!-- Blagust -->
-        <zk:title>Blagust</zk:title>
+        <!-- Blaugust -->
+        <zk:title>Blaugust</zk:title>
         <loc>https://zacharykai.net/collections/blagust</loc>
         <lastmod>2026-08-06</lastmod>
-        <zk:content>blogging every day of August, in the spirit of Blaugust. One post a day, whatever turns up.</zk:content>
+        <zk:content>blogging every day of August. One post a day, whatever turns up.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:tags>blogging,indieweb</zk:tags>
