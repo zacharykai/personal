@@ -804,6 +804,17 @@
     </url>
     
     <url>
+        <!-- Questions -->
+        <zk:title>Questions</zk:title>
+        <loc>https://zacharykai.net/questions</loc>
+        <lastmod>2026-12-01</lastmod>
+        <zk:content>The questions I'm asking, the ones I've answered, and questions worth asking others.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+        <zk:tags>personal</zk:tags>
+    </url>
+
+    <url>
         <!-- Quizzes -->
         <zk:title>Quizzes</zk:title>
         <loc>https://zacharykai.net/quizzes</loc>
