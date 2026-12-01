@@ -77,7 +77,7 @@
         <zk:title>Avatars</zk:title>
         <loc>https://zacharykai.net/avatars</loc>
         <lastmod>2025-12-10</lastmod>
-        <zk:content>my representative avatars, created for fun's sake.</zk:content>
+        <zk:content>my representative avatars, created for fun’s sake.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>creative,personal</zk:tags>
@@ -193,7 +193,7 @@
         <zk:title>Bookmarks</zk:title>
         <loc>https://zacharykai.net/bookmarks</loc>
         <lastmod>2025-12-17</lastmod>
-        <zk:content>links I've found fascinating.</zk:content>
+        <zk:content>links I’ve found fascinating.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:subsubcategory>curated</zk:subsubcategory>
@@ -202,10 +202,10 @@
     
     <url>
         <!-- Books I Didn't Finish -->
-        <zk:title>Books I Didn't Finish</zk:title>
+        <zk:title>Books I Didn’t Finish</zk:title>
         <loc>https://zacharykai.net/dnf</loc>
         <lastmod>2026-07-21</lastmod>
-        <zk:content>books I started but didn't finish, organized by genre.</zk:content>
+        <zk:content>books I started but didn’t finish, organized by genre.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:subsubcategory>curated</zk:subsubcategory>
@@ -264,7 +264,7 @@
         <zk:title>Celebrities</zk:title>
         <loc>https://zacharykai.net/celebrities</loc>
         <lastmod>2026-11-30</lastmod>
-        <zk:content>famous (and festival-famous) people i've crossed paths with, in person and online.</zk:content>
+        <zk:content>famous (and festival-famous) people i’ve crossed paths with, in person and online.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>indieweb</zk:tags>
@@ -299,7 +299,7 @@
         <zk:title>Collages</zk:title>
         <loc>https://zacharykai.net/art/collages</loc>
         <lastmod>2026-06-21</lastmod>
-        <zk:content>the ones I've made from paper and glue.</zk:content>
+        <zk:content>the ones I’ve made from paper and glue.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:subsubcategory>art</zk:subsubcategory>
@@ -323,7 +323,7 @@
         <zk:title>Concerts</zk:title>
         <loc>https://zacharykai.net/concerts</loc>
         <lastmod>2026-11-30</lastmod>
-        <zk:content>the concerts and music festivals i've been to, by year.</zk:content>
+        <zk:content>the concerts and music festivals i’ve been to, by year.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>indieweb</zk:tags>
@@ -380,7 +380,7 @@
         <zk:title>Domains</zk:title>
         <loc>https://zacharykai.net/domains</loc>
         <lastmod>2026-11-30</lastmod>
-        <zk:content>domain names i hold and what they're for.</zk:content>
+        <zk:content>domain names i hold and what they’re for.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>indieweb</zk:tags>
@@ -391,7 +391,7 @@
         <zk:title>Events</zk:title>
         <loc>https://zacharykai.net/events</loc>
         <lastmod>2025-12-06</lastmod>
-        <zk:content>online events I host. I'd love to have you join!</zk:content>
+        <zk:content>online events I host. I’d love to have you join!</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:tags>indieweb,community,events</zk:tags>
@@ -424,7 +424,7 @@
         <zk:title>Digital Art</zk:title>
         <loc>https://zacharykai.net/art/digital-art</loc>
         <lastmod>2026-06-21</lastmod>
-        <zk:content>pieces I've drawn on the tablet/computer.</zk:content>
+        <zk:content>pieces I’ve drawn on the tablet/computer.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:subsubcategory>art</zk:subsubcategory>
@@ -433,10 +433,10 @@
 
     <url>
         <!-- Gods' Eyes -->
-        <zk:title>Gods' Eyes</zk:title>
+        <zk:title>Gods’ Eyes</zk:title>
         <loc>https://zacharykai.net/art/gods-eyes</loc>
         <lastmod>2026-06-21</lastmod>
-        <zk:content>my portfolio of the ones I've made.</zk:content>
+        <zk:content>my portfolio of the ones I’ve made.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:subsubcategory>art</zk:subsubcategory>
@@ -495,7 +495,7 @@
         <zk:title>Flipped</zk:title>
         <loc>https://zacharykai.net/flipped</loc>
         <lastmod>2026-07-20</lastmod>
-        <zk:content>a reverse-chronological log of the zines and magazine issues I've read.</zk:content>
+        <zk:content>a reverse-chronological log of the zines and magazine issues I’ve read.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:subsubcategory>media</zk:subsubcategory>
@@ -519,7 +519,7 @@
         <zk:title>Ideas</zk:title>
         <loc>https://zacharykai.net/ideas</loc>
         <lastmod>2025-12-17</lastmod>
-        <zk:content>things I'd like to make and concepts that've caught my attention.</zk:content>
+        <zk:content>things I’d like to make and concepts that’ve caught my attention.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:subsubcategory>curated</zk:subsubcategory>
@@ -613,7 +613,7 @@
         <zk:title>Next</zk:title>
         <loc>https://zacharykai.net/next</loc>
         <lastmod>2026-12-01</lastmod>
-        <zk:content>What I'm doing once the things on my now page are done.</zk:content>
+        <zk:content>What I’m doing once the things on my now page are done.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>personal</zk:tags>
@@ -624,7 +624,7 @@
         <zk:title>Nope</zk:title>
         <loc>https://zacharykai.net/nope</loc>
         <lastmod>2026-12-01</lastmod>
-        <zk:content>Things I won't do, things I'd rather not, and words I'm tired of hearing.</zk:content>
+        <zk:content>Things I won’t do, things I’d rather not, and words I’m tired of hearing.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>personal</zk:tags>
@@ -635,7 +635,7 @@
         <zk:title>Now</zk:title>
         <loc>https://zacharykai.net/now</loc>
         <lastmod>2026-12-01</lastmod>
-        <zk:content>what I'm currently reading and working on.</zk:content>
+        <zk:content>what I’m currently reading and working on.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>personal</zk:tags>
@@ -657,7 +657,7 @@
         <zk:title>Profile Pictures</zk:title>
         <loc>https://zacharykai.net/pfp</loc>
         <lastmod>2026-12-01</lastmod>
-        <zk:content>Every profile picture I've used to represent myself online, and when.</zk:content>
+        <zk:content>Every profile picture I’ve used to represent myself online, and when.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>personal</zk:tags>
@@ -668,7 +668,7 @@
         <zk:title>Green</zk:title>
         <loc>https://zacharykai.net/green</loc>
         <lastmod>2026-11-30</lastmod>
-        <zk:content>how i try to tread lightly: getting around, stuff, waste, food, energy, this site's footprint, and where i fall short.</zk:content>
+        <zk:content>how i try to tread lightly: getting around, stuff, waste, food, energy, this site’s footprint, and where i fall short.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>environment</zk:tags>
@@ -796,7 +796,7 @@
         <zk:title>Projects</zk:title>
         <loc>https://zacharykai.net/projects</loc>
         <lastmod>2026-06-05</lastmod>
-        <zk:content>the things I'm making, tinkering with, and slowly bringing to life.</zk:content>
+        <zk:content>the things I’m making, tinkering with, and slowly bringing to life.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>personal,indieweb</zk:tags>
@@ -807,7 +807,7 @@
         <zk:title>Quotes</zk:title>
         <loc>https://zacharykai.net/quotes</loc>
         <lastmod>2025-12-17</lastmod>
-        <zk:content>interesting sayings I've gathered.</zk:content>
+        <zk:content>interesting sayings I’ve gathered.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:subsubcategory>curated</zk:subsubcategory>
@@ -819,7 +819,7 @@
         <zk:title>Questions</zk:title>
         <loc>https://zacharykai.net/questions</loc>
         <lastmod>2026-12-01</lastmod>
-        <zk:content>The questions I'm asking, the ones I've answered, and questions worth asking others.</zk:content>
+        <zk:content>The questions I’m asking, the ones I’ve answered, and questions worth asking others.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>personal</zk:tags>
@@ -830,7 +830,7 @@
         <zk:title>Quizzes</zk:title>
         <loc>https://zacharykai.net/quizzes</loc>
         <lastmod>2026-07-03</lastmod>
-        <zk:content>results from various quizzes I've taken online, for fun's sake.</zk:content>
+        <zk:content>results from various quizzes I’ve taken online, for fun’s sake.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>personal</zk:tags>
@@ -900,7 +900,7 @@
         <zk:title>Zucchini Slice</zk:title>
         <loc>https://zacharykai.net/recipes/zucchini-slice</loc>
         <lastmod>2026-07-29</lastmod>
-        <zk:content>savoury zucchini slice recipe, adapted from The Australian Women's Weekly.</zk:content>
+        <zk:content>savoury zucchini slice recipe, adapted from The Australian Women’s Weekly.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:subsubcategory>recipe</zk:subsubcategory>
@@ -912,7 +912,7 @@
         <zk:title>Carrot Cake</zk:title>
         <loc>https://zacharykai.net/recipes/carrot-cake</loc>
         <lastmod>2026-07-29</lastmod>
-        <zk:content>carrot cake recipe with cream cheese frosting, adapted from The Australian Women's Weekly.</zk:content>
+        <zk:content>carrot cake recipe with cream cheese frosting, adapted from The Australian Women’s Weekly.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:subsubcategory>recipe</zk:subsubcategory>
@@ -924,7 +924,7 @@
         <zk:title>Lemon &amp; Blueberry Cake</zk:title>
         <loc>https://zacharykai.net/recipes/lemon-blueberry-cake</loc>
         <lastmod>2026-07-29</lastmod>
-        <zk:content>lemon and blueberry cake recipe, adapted from The Australian Women's Weekly.</zk:content>
+        <zk:content>lemon and blueberry cake recipe, adapted from The Australian Women’s Weekly.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:subsubcategory>recipe</zk:subsubcategory>
@@ -958,7 +958,7 @@
         <zk:title>Search</zk:title>
         <loc>https://zacharykai.net/search</loc>
         <lastmod>2025-12-17</lastmod>
-        <zk:content>use it to find what you're looking for.</zk:content>
+        <zk:content>use it to find what you’re looking for.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>site_info</zk:subcategory>
         <zk:subsubcategory>navigation</zk:subsubcategory>
@@ -1041,7 +1041,7 @@
         <zk:title>Thanks</zk:title>
         <loc>https://zacharykai.net/thanks</loc>
         <lastmod>2026-06-12</lastmod>
-        <zk:content>my gratitude to those who've helped make this site better.</zk:content>
+        <zk:content>my gratitude to those who’ve helped make this site better.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>site_info</zk:subcategory>
         <zk:subsubcategory>about_site</zk:subsubcategory>
@@ -1065,7 +1065,7 @@
         <zk:title>Trades</zk:title>
         <loc>https://zacharykai.net/trades</loc>
         <lastmod>2025-12-17</lastmod>
-        <zk:content>what I'd love to trade with you and how to organize one.</zk:content>
+        <zk:content>what I’d love to trade with you and how to organize one.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>site_info</zk:subcategory>
         <zk:subsubcategory>community</zk:subsubcategory>
@@ -1077,7 +1077,7 @@
         <zk:title>Someday</zk:title>
         <loc>https://zacharykai.net/someday</loc>
         <lastmod>2026-12-01</lastmod>
-        <zk:content>a growing list of experiences I'd like to have, without deadlines.</zk:content>
+        <zk:content>a growing list of experiences I’d like to have, without deadlines.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>personal,travel,film</zk:tags>
@@ -1100,7 +1100,7 @@
         <zk:title>UnOffice Hours</zk:title>
         <loc>https://zacharykai.net/unoffice-hours</loc>
         <lastmod>2025-04-14</lastmod>
-        <zk:content>i'd love to meet you for a video or audio call!</zk:content>
+        <zk:content>i’d love to meet you for a video or audio call!</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>community</zk:tags>
@@ -1133,7 +1133,7 @@
         <zk:title>Watched</zk:title>
         <loc>https://zacharykai.net/watched</loc>
         <lastmod>2026-07-03</lastmod>
-        <zk:content>an organized log of films, tv shows, and online videos I'd recommend.</zk:content>
+        <zk:content>an organized log of films, tv shows, and online videos I’d recommend.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:subsubcategory>media</zk:subsubcategory>
@@ -1145,7 +1145,7 @@
         <zk:title>Webmentions</zk:title>
         <loc>https://zacharykai.net/webmentions</loc>
         <lastmod>2025-12-17</lastmod>
-        <zk:content>places the site's been mentioned on the internet.</zk:content>
+        <zk:content>places the site’s been mentioned on the internet.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>site_info</zk:subcategory>
         <zk:subsubcategory>community</zk:subsubcategory>
@@ -1238,7 +1238,7 @@
         <zk:title>IndieWeb Carnival</zk:title>
         <loc>https://zacharykai.net/collections/iwc</loc>
         <lastmod>2026-08-02</lastmod>
-        <zk:content>my entries for the monthly IndieWeb Carnival writing prompt, plus the editions I've hosted and their roundups.</zk:content>
+        <zk:content>my entries for the monthly IndieWeb Carnival writing prompt, plus the editions I’ve hosted and their roundups.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:tags>indieweb,community</zk:tags>
@@ -1249,7 +1249,7 @@
         <zk:title>Title Trades</zk:title>
         <loc>https://zacharykai.net/collections/titletrades</loc>
         <lastmod>2026-08-22</lastmod>
-        <zk:content>every blog post title trade I've done: swapping a post title with someone else and each writing to the other's prompt.</zk:content>
+        <zk:content>every blog post title trade I’ve done: swapping a post title with someone else and each writing to the other’s prompt.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:tags>community,writing</zk:tags>
@@ -1318,7 +1318,7 @@
         <zk:title>CV</zk:title>
         <loc>https://zacharykai.net/cv</loc>
         <lastmod>2026-07-22</lastmod>
-        <zk:content>a proud generalist's skills and experiences.</zk:content>
+        <zk:content>a proud generalist’s skills and experiences.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
     </url>
@@ -1381,7 +1381,7 @@
         <zk:title>Read</zk:title>
         <loc>https://zacharykai.net/read</loc>
         <lastmod>2026-07-26</lastmod>
-        <zk:content>every book I've read, organised by genre.</zk:content>
+        <zk:content>every book I’ve read, organised by genre.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>collections</zk:subcategory>
         <zk:subsubcategory>media</zk:subsubcategory>
@@ -1459,7 +1459,7 @@
         <zk:title>Talks</zk:title>
         <loc>https://zacharykai.net/talks</loc>
         <lastmod>2026-04-08</lastmod>
-        <zk:content>talks I've given.</zk:content>
+        <zk:content>talks I’ve given.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
     </url>
@@ -1469,7 +1469,7 @@
         <zk:title>Visited</zk:title>
         <loc>https://zacharykai.net/visited</loc>
         <lastmod>2026-05-23</lastmod>
-        <zk:content>every place I've visited: cities, countries, and corners of the world.</zk:content>
+        <zk:content>every place I’ve visited: cities, countries, and corners of the world.</zk:content>
         <zk:category>pages</zk:category>
         <zk:subcategory>about_me</zk:subcategory>
         <zk:tags>personal,travel</zk:tags>
@@ -1614,7 +1614,7 @@
         <zk:title>100 Things That Made My 2025</zk:title>
         <loc>https://zacharykai.net/lists/25list</loc>
         <lastmod>2025-12-17</lastmod>
-        <zk:content>what I'm grateful for in the year.</zk:content>
+        <zk:content>what I’m grateful for in the year.</zk:content>
         <zk:category>lists</zk:category>
         <zk:subcategory>reflections</zk:subcategory>
         <zk:tags>personal,reflection</zk:tags>
@@ -1696,7 +1696,7 @@
 
     <url>
         <!-- An Endless Summer Doesn't Seem Romantic Anymore -->
-        <zk:title>An Endless Summer Doesn't Seem Romantic Anymore</zk:title>
+        <zk:title>An Endless Summer Doesn’t Seem Romantic Anymore</zk:title>
         <zk:issue>39</zk:issue>
         <loc>https://zacharykai.net/notes/endlesssummer</loc>
         <lastmod>2026-02-13</lastmod>
@@ -1747,7 +1747,7 @@
         <zk:issue>36</zk:issue>
         <loc>https://zacharykai.net/notes/facts</loc>
         <lastmod>2026-02-06</lastmod>
-        <zk:content>twenty facts about me, inspired by Peige and Becky's posts.</zk:content>
+        <zk:content>twenty facts about me, inspired by Peige and Becky’s posts.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>challenges</zk:subcategory>
         <zk:tags>personal</zk:tags>
@@ -1858,7 +1858,7 @@
         <zk:issue>35</zk:issue>
         <loc>https://zacharykai.net/notes/ifcfeb26</loc>
         <lastmod>2026-02-01</lastmod>
-        <zk:content>the prompt is: we've got to dream past it.</zk:content>
+        <zk:content>the prompt is: we’ve got to dream past it.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>indieweb_carnivals</zk:subcategory>
         <zk:subsubcategory>indieweb_fiction_carnival</zk:subsubcategory>
@@ -1883,7 +1883,7 @@
         <zk:title>Broad Band by Claire L. Evans</zk:title>
         <loc>https://zacharykai.net/notes/rlr/broadband</loc>
         <lastmod>2026-06-03</lastmod>
-        <zk:content>a review of the women who made the internet, this month's IndieWeb Book Club pick.</zk:content>
+        <zk:content>a review of the women who made the internet, this month’s IndieWeb Book Club pick.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>indieweb_carnivals</zk:subcategory>
         <zk:subsubcategory>book_club</zk:subsubcategory>
@@ -1968,7 +1968,7 @@
         <zk:issue>17</zk:issue>
         <loc>https://zacharykai.net/notes/25qreview</loc>
         <lastmod>2025-12-17</lastmod>
-        <zk:content>let's do a six-month review and see how I went!</zk:content>
+        <zk:content>let’s do a six-month review and see how I went!</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>trades</zk:subcategory>
         <zk:tags>personal,reflection,trades</zk:tags>
@@ -1992,7 +1992,7 @@
         <zk:issue>18</zk:issue>
         <loc>https://zacharykai.net/notes/noreturn</loc>
         <lastmod>2025-04-19</lastmod>
-        <zk:content>if you search for me on social media, you won't find me.</zk:content>
+        <zk:content>if you search for me on social media, you won’t find me.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>trades</zk:subcategory>
         <zk:tags>personal,reflection,indieweb,trades</zk:tags>
@@ -2012,7 +2012,7 @@
 
     <url>
         <!-- Proust's Questionnaire -->
-        <zk:title>Proust's Questionnaire</zk:title>
+        <zk:title>Proust’s Questionnaire</zk:title>
         <zk:issue>2</zk:issue>
         <loc>https://zacharykai.net/notes/proust</loc>
         <lastmod>2025-12-17</lastmod>
@@ -2040,7 +2040,7 @@
         <zk:issue>21</zk:issue>
         <loc>https://zacharykai.net/notes/silknspiders</loc>
         <lastmod>2025-06-24</lastmod>
-        <zk:content>if there's one thing I need, it's finding joy in nuance.</zk:content>
+        <zk:content>if there’s one thing I need, it’s finding joy in nuance.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>trades</zk:subcategory>
         <zk:tags>personal,reflection,creative,trades</zk:tags>
@@ -2064,7 +2064,7 @@
         <zk:issue>23</zk:issue>
         <loc>https://zacharykai.net/notes/syzygy</loc>
         <lastmod>2025-07-05</lastmod>
-        <zk:content>when encountering this, I didn't know its pronunciation, let alone its meaning!</zk:content>
+        <zk:content>when encountering this, I didn’t know its pronunciation, let alone its meaning!</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>trades</zk:subcategory>
         <zk:tags>personal,writing,trades</zk:tags>
@@ -2096,7 +2096,7 @@
 
     <url>
         <!-- The Fictional Worlds I'd Live In -->
-        <zk:title>The Fictional Worlds I'd Live In</zk:title>
+        <zk:title>The Fictional Worlds I’d Live In</zk:title>
         <zk:issue>20</zk:issue>
         <loc>https://zacharykai.net/notes/otherworlds</loc>
         <lastmod>2025-06-24</lastmod>
@@ -2124,7 +2124,7 @@
         <zk:issue>14</zk:issue>
         <loc>https://zacharykai.net/notes/waiting</loc>
         <lastmod>2025-04-19</lastmod>
-        <zk:content>liminal time isn't a curse. It's an opportunity.</zk:content>
+        <zk:content>liminal time isn’t a curse. It’s an opportunity.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>resources</zk:subcategory>
         <zk:tags>personal,reflection,resources</zk:tags>
@@ -2132,11 +2132,11 @@
     
     <url>
         <!-- Things You'd Perhaps Enjoy -->
-        <zk:title>Things You'd Perhaps Enjoy</zk:title>
+        <zk:title>Things You’d Perhaps Enjoy</zk:title>
         <zk:issue>3</zk:issue>
         <loc>https://zacharykai.net/notes/rdec24</loc>
         <lastmod>2025-12-17</lastmod>
-        <zk:content>things I wish to share with you, hoping you'll enjoy them.</zk:content>
+        <zk:content>things I wish to share with you, hoping you’ll enjoy them.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>resources</zk:subcategory>
         <zk:tags>resources,community</zk:tags>
@@ -2196,7 +2196,7 @@
         <zk:issue>43</zk:issue>
         <loc>https://zacharykai.net/notes/icfeb26end</loc>
         <lastmod>2026-03-01</lastmod>
-        <zk:content>it's come to a close.</zk:content>
+        <zk:content>it’s come to a close.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>indieweb_carnivals</zk:subcategory>
         <zk:subsubcategory>indieweb_carnival</zk:subsubcategory>
@@ -2209,7 +2209,7 @@
         <zk:issue>44</zk:issue>
         <loc>https://zacharykai.net/notes/ifcfeb26end</loc>
         <lastmod>2026-03-01</lastmod>
-        <zk:content>it's come to a close.</zk:content>
+        <zk:content>it’s come to a close.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>indieweb_carnivals</zk:subcategory>
         <zk:subsubcategory>indieweb_fiction_carnival</zk:subsubcategory>
@@ -2234,7 +2234,7 @@
         <zk:issue>46</zk:issue>
         <loc>https://zacharykai.net/notes/third</loc>
         <lastmod>2026-04-14</lastmod>
-        <zk:content>on 2D animation's quiet disappearance.</zk:content>
+        <zk:content>on 2D animation’s quiet disappearance.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>reflections</zk:subcategory>
         <zk:tags>creative,reflection</zk:tags>
@@ -2283,7 +2283,7 @@
         <zk:issue>52</zk:issue>
         <loc>https://zacharykai.net/notes/whim</loc>
         <lastmod>2026-08-02</lastmod>
-        <zk:content>joining Blaugust two days late, why daily challenges and I don't get along, and what the indie web community's given me.</zk:content>
+        <zk:content>joining Blaugust two days late, why daily challenges and I don’t get along, and what the indie web community’s given me.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>reflections</zk:subcategory>
         <zk:tags>personal,reflection,blogging,indieweb,community</zk:tags>
@@ -2295,7 +2295,7 @@
         <zk:issue>54</zk:issue>
         <loc>https://zacharykai.net/notes/htmlday2026</loc>
         <lastmod>2026-08-06</lastmod>
-        <zk:content>HTML Day 2026 is Saturday, August 8. I'm hosting two online write-HTML-in-company sessions again, no RSVP required this year.</zk:content>
+        <zk:content>HTML Day 2026 is Saturday, August 8. I’m hosting two online write-HTML-in-company sessions again, no RSVP required this year.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>announcements</zk:subcategory>
         <zk:tags>indieweb,community,html,events</zk:tags>
@@ -2307,7 +2307,7 @@
         <zk:issue>57</zk:issue>
         <loc>https://zacharykai.net/notes/australia</loc>
         <lastmod>2026-08-20</lastmod>
-        <zk:content>an Australian's answers to the questions Americans keep asking: no, it won't all kill you, the food's worth the trip, and there's far more here than red dust.</zk:content>
+        <zk:content>an Australian’s answers to the questions Americans keep asking: no, it won’t all kill you, the food’s worth the trip, and there’s far more here than red dust.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>reflections</zk:subcategory>
         <zk:tags>travel,australia,food,culture</zk:tags>
@@ -2355,7 +2355,7 @@
         <zk:issue>60</zk:issue>
         <loc>https://zacharykai.net/notes/foodqna</loc>
         <lastmod>2026-10-18</lastmod>
-        <zk:content>my answers to James's food questions blogging challenge: childhood favorites, Australian specialties, foods I'd love to try, and why I don't drink tea or coffee.</zk:content>
+        <zk:content>my answers to James’s food questions blogging challenge: childhood favorites, Australian specialties, foods I’d love to try, and why I don’t drink tea or coffee.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>challenges</zk:subcategory>
         <zk:tags>food,personal</zk:tags>
@@ -2462,7 +2462,7 @@
 
     <url>
         <!-- Move Over The 1975, It's Time for a New Hyperfixation -->
-        <zk:title>Move Over The 1975, It's Time for a New Hyperfixation</zk:title>
+        <zk:title>Move Over The 1975, It’s Time for a New Hyperfixation</zk:title>
         <zk:issue>66</zk:issue>
         <loc>https://zacharykai.net/notes/hyperfixation</loc>
         <lastmod>2026-11-27</lastmod>
@@ -2604,7 +2604,7 @@
         <zk:title>People and Blogs</zk:title>
         <loc>https://zacharykai.net/notes/pb</loc>
         <lastmod>2026-07-03</lastmod>
-        <zk:content>the story of Manuel Moreale's interview series, and a complete index of every conversation collected here.</zk:content>
+        <zk:content>the story of Manuel Moreale’s interview series, and a complete index of every conversation collected here.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,indieweb,blogging</zk:tags>
@@ -2637,7 +2637,7 @@
         <zk:title>People and Blogs: Kev Quirk</zk:title>
         <loc>https://zacharykai.net/notes/pb/kev</loc>
         <lastmod>2023-09-15</lastmod>
-        <zk:content>longform over hot takes, from one of Fosstodon's founders.</zk:content>
+        <zk:content>longform over hot takes, from one of Fosstodon’s founders.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -2648,7 +2648,7 @@
         <zk:title>People and Blogs: Brian Koberlein</zk:title>
         <loc>https://zacharykai.net/notes/pb/brian</loc>
         <lastmod>2023-09-22</lastmod>
-        <zk:content>a scientist's web pages — most lost to entropy, one that stuck.</zk:content>
+        <zk:content>a scientist’s web pages — most lost to entropy, one that stuck.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -2703,7 +2703,7 @@
         <zk:title>People and Blogs: Ray Thomas</zk:title>
         <loc>https://zacharykai.net/notes/pb/ray</loc>
         <lastmod>2023-10-27</lastmod>
-        <zk:content>a sailor father's photo albums, scanned and given a home online.</zk:content>
+        <zk:content>a sailor father’s photo albums, scanned and given a home online.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -2769,7 +2769,7 @@
         <zk:title>People and Blogs: Eli Mellen</zk:title>
         <loc>https://zacharykai.net/notes/pb/eli</loc>
         <lastmod>2023-12-08</lastmod>
-        <zk:content>writing online for good and ill, as long as he's been online.</zk:content>
+        <zk:content>writing online for good and ill, as long as he’s been online.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -2923,7 +2923,7 @@
         <zk:title>People and Blogs: Sara Joy</zk:title>
         <loc>https://zacharykai.net/notes/pb/sara</loc>
         <lastmod>2024-03-15</lastmod>
-        <zk:content>she'll just keep typing — about herself, since 1999.</zk:content>
+        <zk:content>she’ll just keep typing — about herself, since 1999.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3066,7 +3066,7 @@
         <zk:title>People and Blogs: Jessica Nickelsen</zk:title>
         <loc>https://zacharykai.net/notes/pb/jessica</loc>
         <lastmod>2024-06-14</lastmod>
-        <zk:content>several blogs, some books, and the 'real' one at discombobulated.</zk:content>
+        <zk:content>several blogs, some books, and the ‘real’ one at discombobulated.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3250,10 +3250,10 @@
 
     <url>
         <!-- People and Blogs: Chris O'Donnell -->
-        <zk:title>People and Blogs: Chris O'Donnell</zk:title>
+        <zk:title>People and Blogs: Chris O’Donnell</zk:title>
         <loc>https://zacharykai.net/notes/pb/donnell</loc>
         <lastmod>2024-10-11</lastmod>
-        <zk:content>a blog and a career, intertwined since New Year's Eve 1995.</zk:content>
+        <zk:content>a blog and a career, intertwined since New Year’s Eve 1995.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3264,7 +3264,7 @@
         <zk:title>People and Blogs: Steyn Viljoen</zk:title>
         <loc>https://zacharykai.net/notes/pb/steyn</loc>
         <lastmod>2024-10-18</lastmod>
-        <zk:content>from a consciousness coach's first posts to many iterations since.</zk:content>
+        <zk:content>from a consciousness coach’s first posts to many iterations since.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3275,7 +3275,7 @@
         <zk:title>People and Blogs: Denny Henke</zk:title>
         <loc>https://zacharykai.net/notes/pb/denny</loc>
         <lastmod>2024-10-25</lastmod>
-        <zk:content>a community activist's zines, carried onto the web.</zk:content>
+        <zk:content>a community activist’s zines, carried onto the web.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3330,7 +3330,7 @@
         <zk:title>People and Blogs: Lucy Bellwood</zk:title>
         <loc>https://zacharykai.net/notes/pb/lucy</loc>
         <lastmod>2024-11-29</lastmod>
-        <zk:content>a gap-year travel blog at seventeen that's somehow still up.</zk:content>
+        <zk:content>a gap-year travel blog at seventeen that’s somehow still up.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3451,7 +3451,7 @@
         <zk:title>People and Blogs: Max Kapur</zk:title>
         <loc>https://zacharykai.net/notes/pb/max</loc>
         <lastmod>2025-02-14</lastmod>
-        <zk:content>a pianist's blog, started to own his own Google results.</zk:content>
+        <zk:content>a pianist’s blog, started to own his own Google results.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3473,7 +3473,7 @@
         <zk:title>People and Blogs: Marco Giancotti</zk:title>
         <loc>https://zacharykai.net/notes/pb/marco</loc>
         <lastmod>2025-02-28</lastmod>
-        <zk:content>interdisciplinary musings from an 'undercover physics' career.</zk:content>
+        <zk:content>interdisciplinary musings from an ‘undercover physics’ career.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3495,7 +3495,7 @@
         <zk:title>People and Blogs: Keenan</zk:title>
         <loc>https://zacharykai.net/notes/pb/keenan</loc>
         <lastmod>2025-03-14</lastmod>
-        <zk:content>a lifelong search for a little place that's perfectly him.</zk:content>
+        <zk:content>a lifelong search for a little place that’s perfectly him.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3517,7 +3517,7 @@
         <zk:title>People and Blogs: Maya</zk:title>
         <loc>https://zacharykai.net/notes/pb/maya</loc>
         <lastmod>2025-03-28</lastmod>
-        <zk:content>an eavesdropper's notebook, for the worlds moving parallel to ours.</zk:content>
+        <zk:content>an eavesdropper’s notebook, for the worlds moving parallel to ours.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3539,7 +3539,7 @@
         <zk:title>People and Blogs: Jedda</zk:title>
         <loc>https://zacharykai.net/notes/pb/jedda</loc>
         <lastmod>2025-04-11</lastmod>
-        <zk:content>an angsty teenager's words, carried across a dozen platforms.</zk:content>
+        <zk:content>an angsty teenager’s words, carried across a dozen platforms.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3583,7 +3583,7 @@
         <zk:title>People and Blogs: Anh</zk:title>
         <loc>https://zacharykai.net/notes/pb/anh</loc>
         <lastmod>2025-05-09</lastmod>
-        <zk:content>a shy nerd's comfortable drift toward oversharing online.</zk:content>
+        <zk:content>a shy nerd’s comfortable drift toward oversharing online.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3682,7 +3682,7 @@
         <zk:title>People and Blogs: BSAG</zk:title>
         <loc>https://zacharykai.net/notes/pb/bsag</loc>
         <lastmod>2025-07-11</lastmod>
-        <zk:content>a technically-minded weblog, kept since the 'weblog' days of 2002.</zk:content>
+        <zk:content>a technically-minded weblog, kept since the ‘weblog’ days of 2002.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3759,7 +3759,7 @@
         <zk:title>People and Blogs: Courtney</zk:title>
         <loc>https://zacharykai.net/notes/pb/courtney</loc>
         <lastmod>2025-08-29</lastmod>
-        <zk:content>a decades-long discomfort with the word 'blog'.</zk:content>
+        <zk:content>a decades-long discomfort with the word ‘blog’.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3770,7 +3770,7 @@
         <zk:title>People and Blogs: Louie Mantia</zk:title>
         <loc>https://zacharykai.net/notes/pb/louie</loc>
         <lastmod>2025-09-05</lastmod>
-        <zk:content>a fifteen-year-old's PHP-powered site, proudly his own.</zk:content>
+        <zk:content>a fifteen-year-old’s PHP-powered site, proudly his own.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3792,7 +3792,7 @@
         <zk:title>People and Blogs: Robert Birming</zk:title>
         <loc>https://zacharykai.net/notes/pb/birming</loc>
         <lastmod>2025-09-19</lastmod>
-        <zk:content>blogging since 2002, from a blog once called 'Smidigt'.</zk:content>
+        <zk:content>blogging since 2002, from a blog once called ‘Smidigt’.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3902,7 +3902,7 @@
         <zk:title>People and Blogs: Karen</zk:title>
         <loc>https://zacharykai.net/notes/pb/karen</loc>
         <lastmod>2025-11-28</lastmod>
-        <zk:content>blogging since the 'weblog' and 'online journal' days of 2001.</zk:content>
+        <zk:content>blogging since the ‘weblog’ and ‘online journal’ days of 2001.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -3990,7 +3990,7 @@
         <zk:title>People and Blogs: Ryan</zk:title>
         <loc>https://zacharykai.net/notes/pb/ryan</loc>
         <lastmod>2026-01-23</lastmod>
-        <zk:content>online since 1994 — only the second student on his college's server.</zk:content>
+        <zk:content>online since 1994 — only the second student on his college’s server.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -4056,7 +4056,7 @@
         <zk:title>People and Blogs: Eric Schwarz</zk:title>
         <loc>https://zacharykai.net/notes/pb/eric</loc>
         <lastmod>2026-03-06</lastmod>
-        <zk:content>a software 'business' name from his TRS-80 days, reborn as a blog.</zk:content>
+        <zk:content>a software ‘business’ name from his TRS-80 days, reborn as a blog.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -4177,7 +4177,7 @@
         <zk:title>People and Blogs: Piri</zk:title>
         <loc>https://zacharykai.net/notes/pb/piri</loc>
         <lastmod>2026-05-22</lastmod>
-        <zk:content>a designer who can't remember a time without a blog.</zk:content>
+        <zk:content>a designer who can’t remember a time without a blog.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -4199,7 +4199,7 @@
         <zk:title>People and Blogs: Edoardo</zk:title>
         <loc>https://zacharykai.net/notes/pb/edoardo</loc>
         <lastmod>2026-06-19</lastmod>
-        <zk:content>a physicist's plain-text personal journal, written for curiosity's sake.</zk:content>
+        <zk:content>a physicist’s plain-text personal journal, written for curiosity’s sake.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -4221,7 +4221,7 @@
         <zk:title>People and Blogs: Andy Baio</zk:title>
         <loc>https://zacharykai.net/notes/pb/andy</loc>
         <lastmod>2026-07-03</lastmod>
-        <zk:content>25 years of Waxy.org, running XOXO for over a decade, and coining the term "supercut".</zk:content>
+        <zk:content>25 years of Waxy.org, running XOXO for over a decade, and coining the term ‘supercut’.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>
@@ -4232,7 +4232,7 @@
         <zk:title>People and Blogs: Zachary Kai</zk:title>
         <loc>https://zacharykai.net/notes/pb/zachary</loc>
         <lastmod>2026-07-10</lastmod>
-        <zk:content>the last guest of Manu's cycle and the series' new steward, on words, the indie web, and hand-typed HTML.</zk:content>
+        <zk:content>the last guest of Manu’s cycle and the series’ new steward, on words, the indie web, and hand-typed HTML.</zk:content>
         <zk:category>notes</zk:category>
         <zk:subcategory>interviews</zk:subcategory>
         <zk:tags>interviews,blogging</zk:tags>

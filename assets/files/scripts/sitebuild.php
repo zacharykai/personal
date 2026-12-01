@@ -1402,7 +1402,7 @@ $sidebar
             <!-- Page Body -->
             <section>
 
-                <p id="top">Browse pages by tag. Select any tag to see what's filed under it.</p>
+                <p id="top">Browse pages by tag. Select any tag to see what’s filed under it.</p>
 
                 <ul>
 $tag_list_items                </ul>
