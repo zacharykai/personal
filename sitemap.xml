@@ -697,6 +697,17 @@
     </url>
 
     <url>
+        <!-- Hosted -->
+        <zk:title>Hosted</zk:title>
+        <loc>https://zacharykai.net/hosted</loc>
+        <lastmod>2026-12-01</lastmod>
+        <zk:content>the software I run myself, on my own server.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+        <zk:tags>personal,indieweb</zk:tags>
+    </url>
+
+    <url>
         <!-- Photos -->
         <zk:title>Photos</zk:title>
         <loc>https://zacharykai.net/photos</loc>
