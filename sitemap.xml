@@ -966,6 +966,17 @@
     </url>
     
     <url>
+        <!-- Since -->
+        <zk:title>Since</zk:title>
+        <loc>https://zacharykai.net/since</loc>
+        <lastmod>2026-12-01</lastmod>
+        <zk:content>things I’ve started and stopped, and since when.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+        <zk:tags>personal</zk:tags>
+    </url>
+
+    <url>
         <!-- Sitemap -->
         <zk:title>Sitemap</zk:title>
         <loc>https://zacharykai.net/sitemap</loc>
