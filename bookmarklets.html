@@ -86,7 +86,7 @@
             <section class="e-content">
 
                 <!-- Introduction -->
-                <p id="top" class="p-summary">Herein you'll find my bookmarklets collection: snippets of JavaScript saved as bookmarks in my browser. Perhaps you'll find them useful too!</p>
+                <p id="top" class="p-summary">Herein you’ll find my bookmarklets collection: snippets of JavaScript saved as bookmarks in my browser. Perhaps you’ll find them useful too!</p>
 
                 <p><strong>Table Of Contents</strong></p>
                 <ul>
@@ -98,7 +98,7 @@
                 </ul>
 
                 <h2 id="color-inverter">Color Inverter</h2>
-                <p>This 'forces' dark mode or light mode on a page.</p>
+                <p>This ‘forces’ dark mode or light mode on a page.</p>
                 <pre><code>javascript:(function(){const style=document.createElement('style');style.id='invert-colors-style';if(document.getElementById('invert-colors-style')){document.getElementById('invert-colors-style').remove()}else{style.textContent='html{filter:invert(100%)hue-rotate(180deg)}img,video,canvas{filter:invert(100%)hue-rotate(180deg)}';document.head.appendChild(style)}})();</code></pre>
                 <details>
                     <summary>Expanded Code</summary>
@@ -131,7 +131,7 @@
                 <hr>
 
                 <h2 id="internet-archiver">Internet Archiver</h2>
-                <p>Upon click, this'll open a new tab which sends the previous tab to the Internet Archive for saving. When the page loads (it takes some time) it's finished.</p>
+                <p>Upon click, this’ll open a new tab which sends the previous tab to the Internet Archive for saving. When the page loads (it takes some time) it’s finished.</p>
                 <pre><code>javascript:(function(){var url=encodeURIComponent(window.location.href);window.open('https://web.archive.org/save/'+url,'_blank');})();</code></pre>
                 <details>
                     <summary>Expanded Code</summary>
@@ -146,7 +146,7 @@
                 <hr>
 
                 <h2 id="rss-finder">RSS Feed Finder</h2>
-                <p>This'll find RSS feeds for the site you're visiting.</p>
+                <p>This’ll find RSS feeds for the site you’re visiting.</p>
                 <pre><code>javascript:(function(){var feeds=[];var links=document.getElementsByTagName('link');for(var i=0;i&lt;links.length;i++){var link="links[i];var" type="link.getAttribute('type');var" rel="link.getAttribute('rel');var" href="link.getAttribute('href');if(href&amp;&amp;(type==='application/rss+xml'||type==='application/atom+xml'||(rel==='alternate'&amp;&amp;(type==='application/rss+xml'||type==='application/atom+xml')))){if(href.indexOf('http')!==0){if(href.startsWith('/')){href=window.location.origin+href;}else{href=window.location.href.substring(0,window.location.href.lastIndexOf('/')+1)+href;}}feeds.push(href);}}if(feeds.length&gt;0){window.open(feeds[0],'_blank');}else{alert('No RSS feeds found on this page.');}})();</code></pre>
                 <details>
                     <summary>Expanded Code</summary>
@@ -182,7 +182,7 @@
                 <hr>
 
                 <h2 id="webmention-checker">Webmention Checker</h2>
-                <p>This checks for a site's webmention endpoint.</p>
+                <p>This checks for a site’s webmention endpoint.</p>
                 <pre><code>javascript:(function(){function findWebmentionsEndpoint(){const e=document.querySelectorAll('link[rel="webmention"]');if(e.length&gt;0)return e[0].getAttribute('href');const t=document.querySelectorAll('a[rel="webmention"]');if(t.length&gt;0)return t[0].getAttribute('href');const n=document.querySelector('meta[http-equiv="Link"]');if(n){const o=n.getAttribute('content'),r=o.match(/&lt;([^&gt;]+)&gt;;\s*rel=(?:%22|%27)webmention(?:%22|%27)/);if(r)return r[1]}return null}alert(findWebmentionsEndpoint()||'No webmentions endpoint found');})();</code></pre>
                 <details>
                     <summary>Expanded Code</summary>
@@ -291,7 +291,7 @@
             <!-- Support Me -->
             <section class="support">
                 <h2>Enjoy What I Do? Find It (Hopefully) Helpful?</h2>
-                <p>I'm glad! If you feel moved to <a href="/support">support me</a>, it's most appreciated.</p>
+                <p>I’m glad! If you feel moved to <a href="/support">support me</a>, it’s most appreciated.</p>
             </section>
 
             <hr>
@@ -303,7 +303,7 @@
                 <section class="h-card-image">
                     <picture>
                         <source srcset="/assets/icon.webp" type="image/webp">
-                        <img class="u-photo" loading="lazy" src="/assets/icon.png" alt="Zach's digital drawing: blue/green/purple book stack, decorated with green leaves and purple hearts.">
+                        <img class="u-photo" loading="lazy" src="/assets/icon.png" alt="Zach’s digital drawing: blue/green/purple book stack, decorated with green leaves and purple hearts.">
                     </picture>
                 </section>
 
@@ -329,7 +329,7 @@
             <hr>
 
             <!-- Acknowledgement Of Country -->
-            <p><strong>Acknowledgement</strong>: I owe my existence to the <a href="https://kht.org.au/" rel="noopener">Koori people's</a> lands: tended for millennia by the traditional storytellers. What a legacy. May it prevail.</p>
+            <p><strong>Acknowledgement</strong>: I owe my existence to the <a href="https://kht.org.au/" rel="noopener">Koori people’s</a> lands: tended for millennia by the traditional storytellers. What a legacy. May it prevail.</p>
 
             <hr>
 
