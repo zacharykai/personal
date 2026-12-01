@@ -229,9 +229,9 @@ function get_currently_reading(string $cache_file): array {
     return $books;
 }
 
-function replace_between_markers(string $file, string $replacement): bool {
-    $start   = '<!-- CURRENTLY-READING-START -->';
-    $end     = '<!-- CURRENTLY-READING-END -->';
+function replace_between_markers(string $file, string $replacement, string $marker = 'CURRENTLY-READING'): bool {
+    $start   = '<!-- ' . $marker . '-START -->';
+    $end     = '<!-- ' . $marker . '-END -->';
     $pattern = '/' . preg_quote($start, '/') . '.*?' . preg_quote($end, '/') . '/s';
 
     if (!file_exists($file)) {
@@ -1715,6 +1715,78 @@ HTML;
 // (jots.css) and auto-updates whenever new gratitudes/*.html pages are added.
 // ---------------------------------------------------------------------------
 
+// Rebuilds the flat list of slashpages on slashes.html from sitemap.xml.
+// A sitemap URL counts when it is root-level (no further path, no trailing
+// slash), a root <slug>.html exists, and the slug is not excluded. The page's
+// Updated date is bumped only when the generated list differs from the page.
+function bake_slashes_page(string $site_dir, string $base_url): void {
+    $sitemap_xml = $site_dir . 'sitemap.xml';
+    $page_file   = $site_dir . 'slashes.html';
+
+    if (!file_exists($sitemap_xml) || !file_exists($page_file)) {
+        log_msg('SKIP bake-slashes — sitemap.xml or slashes.html not found');
+        return;
+    }
+
+    $dom = new DOMDocument();
+    if (!$dom->load($sitemap_xml)) {
+        log_msg('FAIL bake-slashes — could not load sitemap.xml');
+        return;
+    }
+    $xpath = new DOMXPath($dom);
+    $xpath->registerNamespace('s', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+
+    $excluded = [
+        'index', '400', '401', '403', '404', '500', '502', '503',
+        'random', 'search', 'sitemap', 'tags',
+    ];
+    $prefix = rtrim($base_url, '/') . '/';
+    $slugs  = [];
+
+    foreach ($xpath->query('//s:url/s:loc') as $locNode) {
+        $loc = trim($locNode->nodeValue);
+        if (strpos($loc, $prefix) !== 0) continue;
+        $slug = substr($loc, strlen($prefix));
+        if ($slug === '' || substr($slug, -1) === '/' || strpos($slug, '/') !== false) continue;
+        if (in_array($slug, $excluded, true)) continue;
+        if (!is_file($site_dir . $slug . '.html')) continue;
+        $slugs[$slug] = true;
+    }
+
+    $slugs = array_keys($slugs);
+    sort($slugs, SORT_STRING);
+
+    $items = '';
+    foreach ($slugs as $slug) {
+        $items .= '<li><a href="/' . $slug . '">/' . $slug . "</a></li>\n";
+    }
+    $block = "<!-- SLASHES-LIST-START -->\n<ul>\n" . $items . "</ul>\n<!-- SLASHES-LIST-END -->";
+
+    $content = file_get_contents($page_file);
+    if (!preg_match('/<!-- SLASHES-LIST-START -->.*?<!-- SLASHES-LIST-END -->/s', $content, $m)) {
+        log_msg('ERROR: markers not found in slashes.html');
+        return;
+    }
+    if ($m[0] === $block) {
+        log_msg('bake-slashes: list unchanged (' . count($slugs) . ' slashpages)');
+        return;
+    }
+
+    if (!replace_between_markers($page_file, str_replace('$', '\$', str_replace('\\', '\\\\', $block)), 'SLASHES-LIST')) {
+        return;
+    }
+
+    // List changed: bump the Updated date, as the gratitudes index does.
+    $now        = new DateTime('now', new DateTimeZone('Australia/Sydney'));
+    $today      = $now->format('Y-m-d');
+    $today_disp = $now->format('j M Y');
+    $content = file_get_contents($page_file);
+    $content = preg_replace('/<meta name="last-modified" content="[^"]*">/', '<meta name="last-modified" content="' . $today . '">', $content, 1);
+    $content = preg_replace('/<time class="dt-modified" datetime="[^"]*">[^<]*<\/time>/', '<time class="dt-modified" datetime="' . $today . '">' . $today_disp . '</time>', $content, 1);
+    file_put_contents($page_file, $content);
+    log_msg('bake-slashes: list updated (' . count($slugs) . ' slashpages)');
+}
+
 function bake_static_gratitudes_index(string $site_dir): void {
     $grat_dir   = $site_dir . 'gratitudes' . DIRECTORY_SEPARATOR;
     $index_file = $grat_dir . 'index.html';
@@ -1945,6 +2017,9 @@ bake_static_notes_index($site_dir);
 
 log_msg('RUN  bake-gratitudes-index (static gratitudes/index.html)');
 bake_static_gratitudes_index($site_dir);
+
+log_msg('RUN  bake-slashes (slashes.html list)');
+bake_slashes_page($site_dir, rtrim($site_url, '/'));
 
 log_msg('RUN  bake-homepage (static index.html)');
 bake_static_homepage($site_dir);

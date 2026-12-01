@@ -1243,6 +1243,237 @@
         <zk:tags>community,writing</zk:tags>
     </url>
 
+    <url>
+        <!-- Antilibrary -->
+        <zk:title>Antilibrary</zk:title>
+        <loc>https://zacharykai.net/antilibrary</loc>
+        <lastmod>2026-06-10</lastmod>
+        <zk:content>every book I want to read, organised by genre.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:subsubcategory>curated</zk:subsubcategory>
+    </url>
+
+    <url>
+        <!-- Anything Grid -->
+        <zk:title>Anything Grid</zk:title>
+        <loc>https://zacharykai.net/anythinggrid</loc>
+        <lastmod>2026-09-08</lastmod>
+        <zk:content>a log of my Anything Grid results.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:subsubcategory>media</zk:subsubcategory>
+        <zk:tags>games</zk:tags>
+    </url>
+
+    <url>
+        <!-- Canon -->
+        <zk:title>Canon</zk:title>
+        <loc>https://zacharykai.net/canon</loc>
+        <lastmod>2026-01-07</lastmod>
+        <zk:content>the works that have shaped me.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:subsubcategory>curated</zk:subsubcategory>
+        <zk:tags>resources,personal</zk:tags>
+    </url>
+
+    <url>
+        <!-- Catalog -->
+        <zk:title>Catalog</zk:title>
+        <loc>https://zacharykai.net/catalog</loc>
+        <lastmod>2026-06-10</lastmod>
+        <zk:content>a gallery of all Lunaseeker Press releases: books and zines.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:subsubcategory>media</zk:subsubcategory>
+    </url>
+
+    <url>
+        <!-- Contact -->
+        <zk:title>Contact</zk:title>
+        <loc>https://zacharykai.net/contact</loc>
+        <lastmod>2026-02-01</lastmod>
+        <zk:content>my details, should you wish to contact me.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>site_info</zk:subcategory>
+        <zk:subsubcategory>community</zk:subsubcategory>
+        <zk:tags>community</zk:tags>
+    </url>
+
+    <url>
+        <!-- CV -->
+        <zk:title>CV</zk:title>
+        <loc>https://zacharykai.net/cv</loc>
+        <lastmod>2026-07-22</lastmod>
+        <zk:content>a proud generalist's skills and experiences.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+    </url>
+
+    <url>
+        <!-- Profiles Elsewhere -->
+        <zk:title>Profiles Elsewhere</zk:title>
+        <loc>https://zacharykai.net/elsewhere</loc>
+        <lastmod>2026-02-05</lastmod>
+        <zk:content>all my profiles across the web, organised by category.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+    </url>
+
+    <url>
+        <!-- Links -->
+        <zk:title>Links</zk:title>
+        <loc>https://zacharykai.net/links</loc>
+        <lastmod>2026-02-01</lastmod>
+        <zk:content>links galore: essays, esoterica, lists, organizations, resources, and more.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:subsubcategory>curated</zk:subsubcategory>
+    </url>
+
+    <url>
+        <!-- Offerings -->
+        <zk:title>Offerings</zk:title>
+        <loc>https://zacharykai.net/offerings</loc>
+        <lastmod>2026-07-31</lastmod>
+        <zk:content>the services, items, and other miscellania I offer.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+    </url>
+
+    <url>
+        <!-- Pages -->
+        <zk:title>Pages</zk:title>
+        <loc>https://zacharykai.net/pages</loc>
+        <lastmod>2026-06-04</lastmod>
+        <zk:content>all the pages on this site: about, colophon, sitemap, lists, and notes.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>site_info</zk:subcategory>
+        <zk:subsubcategory>navigation</zk:subsubcategory>
+        <zk:tags>personal,indieweb</zk:tags>
+    </url>
+
+    <url>
+        <!-- Press -->
+        <zk:title>Press</zk:title>
+        <loc>https://zacharykai.net/press</loc>
+        <lastmod>2026-01-16</lastmod>
+        <zk:content>press mentions for Lunaseeker Press and me.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+    </url>
+
+    <url>
+        <!-- Read -->
+        <zk:title>Read</zk:title>
+        <loc>https://zacharykai.net/read</loc>
+        <lastmod>2026-07-26</lastmod>
+        <zk:content>every book I've read, organised by genre.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:subsubcategory>media</zk:subsubcategory>
+    </url>
+
+    <url>
+        <!-- Review Policy -->
+        <zk:title>Review Policy</zk:title>
+        <loc>https://zacharykai.net/reviewing</loc>
+        <lastmod>2026-03-08</lastmod>
+        <zk:content>the review policy for Road Less Read.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>site_info</zk:subcategory>
+        <zk:subsubcategory>about_site</zk:subsubcategory>
+    </url>
+
+    <url>
+        <!-- Slashes -->
+        <zk:title>Slashes</zk:title>
+        <loc>https://zacharykai.net/slashes</loc>
+        <lastmod>2026-12-02</lastmod>
+        <zk:content>every slashpage on this site, in one list.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>site_info</zk:subcategory>
+        <zk:subsubcategory>navigation</zk:subsubcategory>
+        <zk:tags>personal,indieweb</zk:tags>
+    </url>
+
+    <url>
+        <!-- This One Isn’t Ready Yet -->
+        <zk:title>This One Isn’t Ready Yet</zk:title>
+        <loc>https://zacharykai.net/soon</loc>
+        <lastmod>2026-03-29</lastmod>
+        <zk:content>a placeholder for pages on their way.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>site_info</zk:subcategory>
+        <zk:subsubcategory>about_site</zk:subsubcategory>
+    </url>
+
+    <url>
+        <!-- Submission Guidelines -->
+        <zk:title>Submission Guidelines</zk:title>
+        <loc>https://zacharykai.net/submissions</loc>
+        <lastmod>2026-01-01</lastmod>
+        <zk:content>what Open-Ended Specificity seeks and how to submit.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>site_info</zk:subcategory>
+        <zk:subsubcategory>community</zk:subsubcategory>
+    </url>
+
+    <url>
+        <!-- Submission Successful! -->
+        <zk:title>Submission Successful!</zk:title>
+        <loc>https://zacharykai.net/successful</loc>
+        <lastmod>2025-08-12</lastmod>
+        <zk:content>confirmation that a submission arrived.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>site_info</zk:subcategory>
+        <zk:subsubcategory>about_site</zk:subsubcategory>
+    </url>
+
+    <url>
+        <!-- Support -->
+        <zk:title>Support</zk:title>
+        <loc>https://zacharykai.net/support</loc>
+        <lastmod>2026-03-14</lastmod>
+        <zk:content>ways to support my work, from one-time to monthly.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+        <zk:tags>personal</zk:tags>
+    </url>
+
+    <url>
+        <!-- Talks -->
+        <zk:title>Talks</zk:title>
+        <loc>https://zacharykai.net/talks</loc>
+        <lastmod>2026-04-08</lastmod>
+        <zk:content>talks I've given.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+    </url>
+
+    <url>
+        <!-- Visited -->
+        <zk:title>Visited</zk:title>
+        <loc>https://zacharykai.net/visited</loc>
+        <lastmod>2026-05-23</lastmod>
+        <zk:content>every place I've visited: cities, countries, and corners of the world.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+        <zk:tags>personal,travel</zk:tags>
+    </url>
+
+    <url>
+        <!-- Zines -->
+        <zk:title>Zines</zk:title>
+        <loc>https://zacharykai.net/zines</loc>
+        <lastmod>2026-02-01</lastmod>
+        <zk:content>a welcome to the Lunaseeker zines.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:subsubcategory>media</zk:subsubcategory>
+    </url>
+
     <!-- LISTS -->
 
     <url>
