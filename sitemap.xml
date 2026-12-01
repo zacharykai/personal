@@ -1013,6 +1013,18 @@
     </url>
 
     <url>
+        <!-- Style Guide -->
+        <zk:title>Style Guide</zk:title>
+        <loc>https://zacharykai.net/style-guide</loc>
+        <lastmod>2026-12-02</lastmod>
+        <zk:content>The rules I hold this site to: how I write and how it looks.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>site_info</zk:subcategory>
+        <zk:subsubcategory>about_site</zk:subsubcategory>
+        <zk:tags>indieweb</zk:tags>
+    </url>
+
+    <url>
         <!-- Subscribe -->
         <zk:title>Subscribe</zk:title>
         <loc>https://zacharykai.net/subscribe</loc>
