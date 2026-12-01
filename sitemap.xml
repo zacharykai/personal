@@ -921,6 +921,17 @@
     </url>
 
     <url>
+        <!-- Saudade -->
+        <zk:title>Saudade</zk:title>
+        <loc>https://zacharykai.net/saudade</loc>
+        <lastmod>2026-12-01</lastmod>
+        <zk:content>who and what i miss with love.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>about_me</zk:subcategory>
+        <zk:tags>personal</zk:tags>
+    </url>
+
+    <url>
         <!-- Save -->
         <zk:title>Save</zk:title>
         <loc>https://zacharykai.net/save</loc>
