@@ -76,8 +76,8 @@
                 <details class="essentials">
                     <summary>Expand For Other (Hopefully Useful) Metadata</summary>
                     <ul>
-                        <li>Reading Time: ~1 min (at 238 WPM)
-                        <li>Word Count: 146</li>
+                        <li>Reading Time: ~2 min (at 238 WPM)
+                        <li>Word Count: 373</li>
                     </ul>
                 </details>
             </header>
@@ -87,18 +87,26 @@
 
                 <!-- Introduction -->
                 <p id="top" class="p-summary">Yet another <a href="https://slashpages.net" rel="noopener">slashpage</a>, inspired by <a href="https://kittsteiner.blog/self-hosting/" rel="noopener">Kittsteiner’s self-hosting page</a>. The software I run myself. All of it lives on one Ubuntu VPS at <a href="https://www.vultr.com/" rel="noopener">Vultr</a>. Rented services and everyday apps are on <a href="/uses">uses</a> instead.</p>
+                <p>It’s a short list, and that’s on purpose. Everything here earns its place by doing one job I’d otherwise hand to someone else’s server. I moved off managed hosting (WPX) in October 2025, and I’ve been adding pieces slowly since.</p>
 
                 <h2 id="apache">Apache</h2>
-                <p>The web server behind everything. With PHP alongside it, it serves this site, my <a href="https://garden.zacharykai.net" rel="noopener">digital garden</a>, <a href="https://peopleandblogs.com" rel="noopener">People and Blogs</a>, <a href="https://lunaseeker.com" rel="noopener">Lunaseeker Press</a>, <a href="https://roadlessread.com" rel="noopener">Roadless Read</a>, and the <a href="https://indiepresswebring.com" rel="noopener">Indie Press Webring</a>. A cron job on the same box handles scheduled publishing for People and Blogs.</p>
+                <p>The web server behind everything. With PHP alongside it, it serves this site, my <a href="https://garden.zacharykai.net" rel="noopener">digital garden</a>, <a href="https://peopleandblogs.com" rel="noopener">People and Blogs</a>, <a href="https://lunaseeker.com" rel="noopener">Lunaseeker Press</a>, and <a href="https://roadlessread.com" rel="noopener">Roadless Read</a>. Each site gets its own folder, and I hand-type the files locally and send them up over SFTP.</p>
+                <p>PHP does the small dynamic jobs a static site can’t: tidy URLs and the endpoints below. Nothing on the visitor’s end runs JavaScript. If a page needs to do something, the server does it before the page reaches you.</p>
+                <p>A cron job on the same box handles scheduled publishing for People and Blogs, which I took over in 2026. Interviews go live on time whether or not I’m at my desk.</p>
                 <p><a href="https://httpd.apache.org/" rel="noopener">httpd.apache.org</a></p>
 
                 <h2 id="indieauth">IndieAuth</h2>
-                <p>Homegrown. My own endpoint, so I sign in to IndieWeb tools with my domain instead of an account somewhere else. The code is private, so the link goes to the spec it follows.</p>
+                <p>Homegrown. My own endpoint, so I sign in to IndieWeb tools with my domain instead of an account somewhere else. My site is my identity, and this is the piece that proves it.</p>
+                <p>I wrote it rather than installing one because it’s small, and I wanted to understand every line of what guards my site. The code is private, so the link goes to the spec it follows.</p>
                 <p><a href="https://indieauth.spec.indieweb.org/" rel="noopener">indieauth.spec.indieweb.org</a></p>
 
                 <h2 id="micropub">Micropub</h2>
-                <p>Also homegrown. My own endpoint for posting to this site and Roadless Read from any app that speaks Micropub. Same deal: private code, public spec.</p>
+                <p>Also homegrown. My own endpoint for posting to this site and Roadless Read from any app that speaks Micropub. It leans on IndieAuth: an app asks permission, I grant it, and the endpoint accepts posts from that app only.</p>
+                <p>It means I can publish without opening a text editor or an SFTP client. Same deal as IndieAuth: private code, public spec.</p>
                 <p><a href="https://micropub.spec.indieweb.org/" rel="noopener">micropub.spec.indieweb.org</a></p>
+
+                <h2 id="not-here">Not Here (Yet)</h2>
+                <p>Webmentions come through <a href="https://webmention.io" rel="noopener">webmention.io</a>, email through Fastmail, and file storage on a rented Hetzner Storage Box. Someone else runs those, so they live on <a href="/uses">uses</a>. If I ever bring one of them home, it’ll show up here.</p>
 
                 <!-- Closing -->
                 <p>•--♡--•</p>
