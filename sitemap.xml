@@ -1279,6 +1279,18 @@
     </url>
 
     <url>
+        <!-- Connections -->
+        <zk:title>Connections</zk:title>
+        <loc>https://zacharykai.net/connections</loc>
+        <lastmod>2026-12-06</lastmod>
+        <zk:content>a reverse-chronological log of my Disconnections results.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>collections</zk:subcategory>
+        <zk:subsubcategory>media</zk:subsubcategory>
+        <zk:tags>games</zk:tags>
+    </url>
+
+    <url>
         <!-- Canon -->
         <zk:title>Canon</zk:title>
         <loc>https://zacharykai.net/canon</loc>
