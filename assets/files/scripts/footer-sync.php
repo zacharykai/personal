@@ -20,7 +20,8 @@
  *
  * The commit line ("Page last built from commit N") is stamped from the
  * SITE_COMMIT_COUNT / SITE_COMMIT_HASH environment variables (publish.php sets
- * them); with neither set, the pages get the footer with no commit line.
+ * them). With either missing or invalid, each page keeps the commit line it
+ * already has, exactly as on disk, and a page without one is given none.
  *
  * Page templates: assets/files/scripts/templates/ is skipped (hand-maintained,
  * uses placeholders); assets/files/templates/ is synced but never stamped, so
@@ -210,7 +211,10 @@ foreach (array_unique($pages) as $rel) {
         continue;
     }
 
-    $want = path_has_prefix($rel, SYNC_NO_STAMP_PREFIXES) ? $footerNoStamp : $footer;
+    // With no commit to stamp, the page keeps the commit line it has.
+    $keep = $commitHtml === '' ? existing_commit_line($old) : '';
+    $want = $keep !== '' ? render_footer($keep)
+        : (path_has_prefix($rel, SYNC_NO_STAMP_PREFIXES) ? $footerNoStamp : $footer);
     $new = str_contains($old, "\r\n") ? str_replace("\n", "\r\n", $want) : $want;
     if ($new === $old) {
         $unchanged++;
@@ -224,7 +228,7 @@ foreach (array_unique($pages) as $rel) {
 }
 
 echo ($opts['dry-run'] ? 'Would change ' : 'Changed ') . "$changed, already canonical $unchanged, no footer $skipped"
-    . ($commitHtml === '' ? ' (no commit line)' : ' (commit line stamped)') . PHP_EOL;
+    . ($commitHtml === '' ? ' (commit lines kept as they are)' : ' (commit line stamped)') . PHP_EOL;
 foreach ($refused as $rel => $why) {
     echo "REFUSED $rel: $why" . PHP_EOL;
 }

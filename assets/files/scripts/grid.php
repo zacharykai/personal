@@ -62,6 +62,11 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
+require_once __DIR__ . '/time-lib.php';
+
+// Fallback "today" (below) is then the machine's local date, not PHP's default UTC.
+use_local_timezone();
+
 const SITE_URL = 'https://zacharykai.net';
 const SNAPSHOT_EXTENSIONS = ['html', 'xml'];
 const SKIP_DIRS = ['.git', 'vendor', 'node_modules'];
@@ -632,7 +637,7 @@ function show_stat_changes(array $changes): void {
 }
 
 // Which results are new?
-// "Today" is the machine's local date (PHP's own default zone is UTC, which is a day behind at times).
+// "Today" is the machine's local date, asked of the shell first (the date() fallback is local too, via time-lib.php).
 $localDate = trim((string) shell_exec('date +%Y-%m-%d 2>/dev/null'));
 $today = preg_match('/^\d{4}-\d{2}-\d{2}$/', $localDate) ? $localDate : date('Y-m-d');
 $pages = [];   // game => html

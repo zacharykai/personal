@@ -4,8 +4,9 @@
  * The one source of truth for the site footer. The markup lives in
  * templates/footer.html; this file renders it and builds the optional
  * "Page last built from commit N" line. No git calls: publish.php exports
- * SITE_COMMIT_COUNT and SITE_COMMIT_HASH, and absent or invalid values mean
- * the commit line is left out.
+ * SITE_COMMIT_COUNT and SITE_COMMIT_HASH. With both set (and valid) pages are
+ * stamped with that commit; absent or invalid, a page keeps whatever commit
+ * line it already has (and gets none if it had none).
  *
  * Used by sitebuild.php, publish.php and footer-sync.php.
  */
@@ -27,7 +28,7 @@ function footer_template(): string {
     return $tpl;
 }
 
-/** The commit line (one full line, ending in a newline), or '' if the env vars are absent/invalid. */
+/** The commit line for the current build (one full line, ending in a newline), or '' if the env vars are absent/invalid. */
 function commit_footer_html(): string {
     $count = getenv('SITE_COMMIT_COUNT');
     $hash  = getenv('SITE_COMMIT_HASH');
@@ -40,6 +41,26 @@ function commit_footer_html(): string {
         . htmlspecialchars(FOOTER_COMMIT_URL . $hash, $flags, 'UTF-8')
         . '" rel="noopener">' . htmlspecialchars(ltrim($count, '0') ?: '0', $flags, 'UTF-8')
         . '</a></p>' . "\n";
+}
+
+/** The commit line already in $html (one full line, as on disk, ending in a newline), or '' if it has none. */
+function existing_commit_line(string $html): string {
+    $p = '<p class="essentials">(?:<a href="' . preg_quote(FOOTER_COMMIT_URL, '~') . '[^"]*"[^>]*>Built from commit \d+</a>'
+        . '|Page last built from commit <a [^>]*>\d+</a>)</p>';
+    return preg_match('~^([^\n]*' . $p . ')\r?$~m', $html, $m) ? $m[1] . "\n" : '';
+}
+
+/**
+ * The footer for the page at $path, which is about to be rewritten: stamped with
+ * the current commit when the env vars are set, else with the commit line the
+ * file has now (none if it has none, or doesn't exist yet).
+ */
+function render_page_footer(string $path): string {
+    $line = commit_footer_html();
+    if ($line === '' && is_file($path)) {
+        $line = existing_commit_line((string) file_get_contents($path));
+    }
+    return render_footer($line);
 }
 
 /**

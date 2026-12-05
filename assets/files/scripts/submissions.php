@@ -72,7 +72,7 @@ $captcha_variations = [
         'Guestbook',
         'Guest Book',
         'Guest book',
-        '<h1>Guestbook/h1>',
+        '<h1>Guestbook</h1>',
     ],
     'oceania' => [
         'Oceania Web Atlas',

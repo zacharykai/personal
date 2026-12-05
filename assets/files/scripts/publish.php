@@ -61,6 +61,10 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/footer-lib.php';
 require_once __DIR__ . '/issue-lib.php';
+require_once __DIR__ . '/time-lib.php';
+
+// "Today" below is the machine's local date, not PHP's default UTC.
+use_local_timezone();
 
 const SITE_URL = 'https://zacharykai.net';
 const WORDS_PER_MINUTE = 238;

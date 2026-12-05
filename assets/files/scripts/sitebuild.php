@@ -2,28 +2,43 @@
 <?php
 /**
  * sitebuild.php
- * Combined site build script for zacharykai.net (+ lunaseeker.com and
- * roadlessread.com on the server).
+ * Combined site build script for zacharykai.net. It does no environment
+ * detection and runs locally only (the lunaseeker.com and roadlessread.com
+ * builds have their own scripts). It runs, in order: Hardcover currently-reading
+ * and location sync (skipped with --offline), the RSS feeds, then bakes the
+ * static sitemap.html, tags pages, notes index, gratitudes index, slashes list
+ * and the homepage's latest-notes list.
  *
- * Detects environment by OS:
- *   - Linux (server): runs all tasks inline for zacharykai.net, then calls the
- *     separate cron scripts for lunaseeker.com and roadlessread.com.
- *   - Windows (local): runs location sync, RSS generation, and bakes a static
- *     index.html from index.php (resolving the latest-notes PHP block).
+ * Commit line: the baked pages keep the "Page last built from commit N" line
+ * they already have, unless publish.php exports SITE_COMMIT_COUNT and
+ * SITE_COMMIT_HASH, in which case they are stamped with that commit.
+ *
+ * Exit code: every task runs even if an earlier one fails. The script then
+ * exits 1 if any task logged FAIL (or ERROR / FAILED), else 0. Steps skipped
+ * on purpose (SKIP lines, --offline) are not failures.
  *
  * Usage:
  *   php assets/files/scripts/sitebuild.php             # full local build
- *   php assets/files/scripts/sitebuild.php --offline   # skip Hardcover + location (used by publish.php)
+ *   php assets/files/scripts/sitebuild.php --offline   # skip Hardcover + location (used by publish.php and grid.php)
+ *   php assets/files/scripts/sitebuild.php gratitudes-only   # rebuild just gratitudes/index.html
  */
 
 require_once __DIR__ . '/footer-lib.php';
 require_once __DIR__ . '/issue-lib.php';
+require_once __DIR__ . '/time-lib.php';
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
+// Counts the tasks that logged a failure; the script's exit code depends on it.
+$build_failures = 0;
+
 function log_msg(string $msg): void {
+    global $build_failures;
+    if (preg_match('/^(FAIL|ERROR:)|\bFAILED$/', $msg)) {
+        $build_failures++;
+    }
     echo '[' . date('Y-m-d H:i:s') . '] ' . $msg . PHP_EOL;
 }
 
@@ -92,8 +107,8 @@ log_msg('sitebuild starting (local-only)' . ($offline ? ' [offline]' : ''));
 if (($argv[1] ?? '') === 'gratitudes-only') {
     $root = dirname(dirname(dirname(__DIR__))) . DIRECTORY_SEPARATOR; // …/site/
     bake_static_gratitudes_index($root);
-    log_msg('sitebuild done (gratitudes-only)');
-    exit(0);
+    log_msg('sitebuild done (gratitudes-only)' . ($build_failures ? ", $build_failures task(s) failed" : ''));
+    exit($build_failures ? 1 : 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -1080,7 +1095,7 @@ function bake_static_sitemap(string $site_dir, string $base_url): void {
         $sections .= "                </section>\n";
     }
 
-    $site_footer = render_footer(commit_footer_html());
+    $site_footer = render_page_footer($sitemap_html);
     $html = <<<HTML
 <!DOCTYPE html>
 <html lang="en-US">
@@ -1349,7 +1364,7 @@ SIDEBAR;
     </body>
 </html>
 FOOTER;
-    $footer = str_replace('{{SITE_FOOTER}}', render_footer(commit_footer_html()), $footer);
+    $footer_tpl = $footer; // {{SITE_FOOTER}} is filled per page, so each keeps its own commit line when no commit is exported
 
     // Build the "Browse Tags" link list used by all pages
     $browse_links = [];
@@ -1364,6 +1379,7 @@ FOOTER;
         $tag_list_items .= '                    <li><a href="/tags/' . $e(urlencode($tag)) . '">' . $e($tag) . '</a> <span class="essentials">(' . $count . ")</span></li>\n";
     }
 
+    $footer = str_replace('{{SITE_FOOTER}}', render_page_footer($index_html), $footer_tpl);
     $index_page = <<<HTML
 <!DOCTYPE html>
 <html lang="en-US">
@@ -1451,6 +1467,7 @@ HTML;
             $page_items .= '                    <li><a href="' . $e($page['url']) . '">' . $e($page['title']) . "</a></li>\n";
         }
 
+        $footer = str_replace('{{SITE_FOOTER}}', render_page_footer($tags_dir . $tag . '.html'), $footer_tpl);
         $tag_page = <<<HTML
 <!DOCTYPE html>
 <html lang="en-US">
@@ -1584,7 +1601,7 @@ function bake_static_notes_index(string $site_dir): void {
 
     $count = count($posts);
 
-    $site_footer = render_footer(commit_footer_html());
+    $site_footer = render_page_footer($index_file);
     $html_out = <<<HTML
 <!DOCTYPE html>
 <html lang="en-US">
@@ -1846,10 +1863,11 @@ function bake_static_gratitudes_index(string $site_dir): void {
         $cards .= "                </article>\n";
     }
 
-    $today      = date('Y-m-d');
-    $today_disp = date('j M Y');
+    $now        = local_now();
+    $today      = $now->format('Y-m-d');
+    $today_disp = $now->format('j M Y');
 
-    $site_footer = render_footer(commit_footer_html());
+    $site_footer = render_page_footer($index_file);
     $html_out = <<<HTML
 <!DOCTYPE html>
 <html lang="en-US">
@@ -2030,6 +2048,6 @@ log_msg('SKIP lssitebook — lunaseeker.com has no local copy');
 log_msg('SKIP rlrrss     — roadlessread.com has no local copy');
 log_msg('SKIP build-site — roadlessread.com has no local copy');
 
-log_msg('sitebuild done (local)');
+log_msg('sitebuild done (local)' . ($build_failures ? ", $build_failures task(s) failed (see the FAIL lines above)" : ''));
 log_msg('Tip: push The Personal changes to the server, then run this script there for full regeneration.');
-exit(0);
+exit($build_failures ? 1 : 0);
