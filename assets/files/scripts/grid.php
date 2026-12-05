@@ -11,10 +11,13 @@
  *
  * Usage:
  *   php assets/files/scripts/grid.php [paste.txt]
+ *   php assets/files/scripts/grid.php --stats-only
  *
  * With no file it reads stdin: paste the results, then press Ctrl-D.
  *
  * Options:
+ *   --stats-only     Take no paste: just bring the Wordle figures on statistics.html
+ *                    up to date from wordle.html, then build, commit and ship.
  *   --dry-run        Parse the paste and show what would be added; change nothing.
  *   --no-commit      Write the pages and run the build, then stop.
  *   --no-ship        Commit, but don't push or deploy.
@@ -39,10 +42,17 @@
  * on the same date as Wordle #(N + 638), one Anything Grid a day (anchors below).
  * A puzzle number already on its page is skipped with a notice.
  *
- * Only this run's changes are committed: the pages it edited, sitemap.xml and
- * the files the build changed. A page or sitemap.xml with uncommitted changes
- * is refused up front, and anything that was already dirty before the run is
- * never staged.
+ * Statistics: after the entries are in, the Wordle section of statistics.html
+ * (games logged, solved and its %, missed, average guesses when solved, best
+ * game, most common result, and the date range) is recomputed from the whole of
+ * wordle.html, never incrementally, so it corrects itself. If any figure changed,
+ * statistics.html's updated date and its sitemap.xml lastmod move too. If the
+ * page lacks the expected markers the run warns and carries on without it.
+ *
+ * Only this run's changes are committed: the pages it edited, statistics.html,
+ * sitemap.xml and the files the build changed. A page, statistics.html or
+ * sitemap.xml with uncommitted changes is refused up front, and anything that
+ * was already dirty before the run is never staged.
  */
 
 declare(strict_types=1);
@@ -71,6 +81,9 @@ const GAMES = [
     'disconnections' => ['Disconnections', 'connections.html', SITE_URL . '/connections'],
     'grid' => ['Anything Grid', 'anythinggrid.html', SITE_URL . '/anythinggrid'],
 ];
+
+const STATS_PAGE = 'statistics.html';
+const STATS_URL = SITE_URL . '/statistics';
 
 $siteDir = dirname(__DIR__, 3);
 
@@ -128,7 +141,7 @@ function graphemes(string $s): array {
 // Arguments
 // ---------------------------------------------------------------------------
 
-$opts = ['dry-run' => false, 'no-commit' => false, 'no-ship' => false, 'no-deploy' => false, 'date' => null, 'message' => null];
+$opts = ['stats-only' => false, 'dry-run' => false, 'no-commit' => false, 'no-ship' => false, 'no-deploy' => false, 'date' => null, 'message' => null];
 $pasteArg = null;
 for ($i = 1; $i < count($argv); $i++) {
     $arg = $argv[$i];
@@ -136,15 +149,18 @@ for ($i = 1; $i < count($argv); $i++) {
         $opts['message'] = $argv[++$i] ?? fail('-m needs a message.');
     } elseif (str_starts_with($arg, '--date=')) {
         $opts['date'] = substr($arg, 7);
-    } elseif (in_array($arg, ['--dry-run', '--no-commit', '--no-ship', '--no-deploy'], true)) {
+    } elseif (in_array($arg, ['--stats-only', '--dry-run', '--no-commit', '--no-ship', '--no-deploy'], true)) {
         $opts[substr($arg, 2)] = true;
     } elseif (str_starts_with($arg, '-')) {
         fail("Unknown option: $arg");
     } elseif ($pasteArg === null) {
         $pasteArg = $arg;
     } else {
-        fail("Only one paste file at a time. Usage: grid [paste.txt] [--dry-run] [--no-commit] [--no-ship] [--no-deploy] [--date=YYYY-MM-DD] [-m \"message\"]");
+        fail("Only one paste file at a time. Usage: grid [paste.txt] [--stats-only] [--dry-run] [--no-commit] [--no-ship] [--no-deploy] [--date=YYYY-MM-DD] [-m \"message\"]");
     }
+}
+if ($opts['stats-only'] && ($pasteArg !== null || $opts['date'] !== null)) {
+    fail('--stats-only takes no paste file and no --date.');
 }
 if ($opts['date'] !== null) {
     $d = DateTimeImmutable::createFromFormat('!Y-m-d', $opts['date']);
@@ -157,7 +173,9 @@ if ($opts['date'] !== null) {
 // Read the paste
 // ---------------------------------------------------------------------------
 
-if ($pasteArg !== null) {
+if ($opts['stats-only']) {
+    $paste = '';
+} elseif ($pasteArg !== null) {
     if (!is_file($pasteArg)) {
         fail("Paste file not found: $pasteArg");
     }
@@ -318,7 +336,7 @@ for ($n = 0; $n < $count; $n++) {
 if ($errors) {
     fail("The paste has malformed results; nothing was written:\n  - " . implode("\n  - ", $errors));
 }
-if (!$entries) {
+if (!$entries && !$opts['stats-only']) {
     fail('No Wordle, Disconnections or Anything Grid results found in the paste.');
 }
 
@@ -504,6 +522,115 @@ function stamp_sitemap(string $xml, string $url, string $ymd): string {
     return substr($xml, 0, $start) . $new . substr($xml, $end);
 }
 
+/** Every Wordle entry on the page as [number, score ('1'-'6' or 'X'), date]. */
+function wordle_results(string $html): array {
+    $results = [];
+    foreach (parse_feed($html, 'wordle.html')[3] as $a) {
+        $text = substr($html, $a['offset'], $a['length']);
+        if (preg_match('/<strong>Attempts<\/strong>: ([1-6X])\/6/', $text, $sm) && $a['date'] !== null) {
+            $results[] = ['number' => $a['number'], 'score' => $sm[1], 'date' => $a['date']];
+        }
+    }
+    return $results;
+}
+
+/** The figures shown in statistics.html's Wordle section, worked out from the page's entries. */
+function wordle_stats(array $results): ?array {
+    if (!$results) {
+        return null;
+    }
+    $tally = ['1' => 0, '2' => 0, '3' => 0, '4' => 0, '5' => 0, '6' => 0, 'X' => 0];
+    $dates = [];
+    foreach ($results as $r) {
+        $tally[$r['score']]++;
+        $dates[] = $r['date'];
+    }
+    sort($dates);
+    $games = count($results);
+    $missed = $tally['X'];
+    $solved = $games - $missed;
+    $total = 0;
+    foreach (range(1, 6) as $g) {
+        $total += $g * $tally[(string) $g];
+    }
+    $best = null;
+    foreach (range(1, 6) as $g) {
+        if ($tally[(string) $g] > 0) {
+            $best = $g;
+            break;
+        }
+    }
+    // Most common result; a tie goes to the fewer guesses (X last).
+    $common = null;
+    foreach ($tally as $score => $n) {
+        if ($n > 0 && ($common === null || $n > $tally[$common])) {
+            $common = (string) $score;
+        }
+    }
+    $first = $dates[0];
+    $last = end($dates);
+    $sameYear = substr($first, 0, 4) === substr($last, 0, 4);
+    $from = $sameYear ? (new DateTimeImmutable($first))->format('j M') : human_date($first);
+    return [
+        'games' => (string) $games,
+        'solved' => $solved . ' (' . (int) round($solved / $games * 100) . '%)',
+        'missed' => (string) $missed,
+        'average' => $solved > 0 ? number_format($total / $solved, 1, '.', '') : 'n/a',
+        'best' => $best !== null ? "$best/6" : 'n/a',
+        'common' => $common . '/6 (' . $tally[$common] . ' ' . ($tally[$common] === 1 ? 'time' : 'times') . ')',
+        'range' => $games . ' ' . ($games === 1 ? 'game' : 'games') . ' recorded between ' . $from . ' and ' . human_date($last),
+    ];
+}
+
+/**
+ * Rewrites the Wordle figures in statistics.html, touching nothing else.
+ * Returns [new html, ['label' => [old, new]...], warning or null]. On a missing
+ * marker the html comes back unchanged with a warning.
+ */
+function update_statistics(string $html, ?array $stats): array {
+    if ($stats === null) {
+        return [$html, [], 'wordle.html has no entries to work from.'];
+    }
+    if (!preg_match('/<!-- Wordle Section -->.*?(?=\n[ \t]*<!-- |\z)/s', $html, $sec, PREG_OFFSET_CAPTURE)) {
+        return [$html, [], "no '<!-- Wordle Section -->' marker."];
+    }
+    $section = $sec[0][0];
+    $changes = [];
+    $labels = [
+        'games' => 'Games Logged',
+        'solved' => 'Solved',
+        'missed' => 'Missed',
+        'average' => 'Average Guesses (When Solved)',
+        'best' => 'Best Game',
+        'common' => 'Most Common Result',
+    ];
+    foreach ($labels as $key => $label) {
+        $pattern = '/(<li><strong>' . preg_quote($label, '/') . '<\/strong>: )([^<]*)(<\/li>)/';
+        if (!preg_match($pattern, $section, $m)) {
+            return [$html, [], "no '$label' line in the Wordle section."];
+        }
+        if ($m[2] !== $stats[$key]) {
+            $changes[$label] = [$m[2], $stats[$key]];
+            $section = preg_replace($pattern, '${1}' . str_replace('$', '\$', $stats[$key]) . '${3}', $section, 1);
+        }
+    }
+    $pattern = '/(<p>A summary of my <a href="\/wordle">Wordle log<\/a> so far — )([^<]*?)(\.<\/p>)/u';
+    if (!preg_match($pattern, $section, $m)) {
+        return [$html, [], 'no summary sentence in the Wordle section.'];
+    }
+    if ($m[2] !== $stats['range']) {
+        $changes['Summary'] = [$m[2], $stats['range']];
+        $section = preg_replace($pattern, '${1}' . $stats['range'] . '${3}', $section, 1);
+    }
+    return [substr($html, 0, $sec[0][1]) . $section . substr($html, $sec[0][1] + strlen($sec[0][0])), $changes, null];
+}
+
+function show_stat_changes(array $changes): void {
+    foreach ($changes as $label => [$old, $new]) {
+        say(sprintf('  %-32s %s -> %s', $label, $old, $new));
+    }
+}
+
 // Which results are new?
 // "Today" is the machine's local date (PHP's own default zone is UTC, which is a day behind at times).
 $localDate = trim((string) shell_exec('date +%Y-%m-%d 2>/dev/null'));
@@ -529,8 +656,32 @@ foreach ($entries as $e) {
     }
     $toAdd[] = $e;
 }
-if (!$toAdd) {
-    say('Nothing to add: every result in the paste is already on its page.');
+
+// What the statistics would become: the page as it will stand with the new entries in.
+$statsPath = "$siteDir/" . STATS_PAGE;
+$statsHtml = is_file($statsPath) ? (string) file_get_contents($statsPath) : null;
+$statsWarning = null;
+$statsChanges = [];
+if ($statsHtml === null) {
+    $statsWarning = STATS_PAGE . " doesn't exist.";
+} elseif (!is_file("$siteDir/wordle.html")) {
+    $statsWarning = "wordle.html doesn't exist.";
+} else {
+    $wordleNow = $pages['wordle'] ?? (string) file_get_contents("$siteDir/wordle.html");
+    $newWordle = array_filter($toAdd, fn($e) => $e['game'] === 'wordle');
+    usort($newWordle, fn($a, $b) => $a['number'] <=> $b['number']);
+    foreach ($newWordle as $e) {
+        $wordleNow = insert_entry($wordleNow, 'wordle.html', $e);
+    }
+    [, $statsChanges, $statsWarning] = update_statistics($statsHtml, wordle_stats(wordle_results($wordleNow)));
+}
+if ($statsWarning !== null) {
+    say('Warning: statistics not updated: ' . $statsWarning);
+}
+if (!$toAdd && !$statsChanges) {
+    say($opts['stats-only']
+        ? 'Nothing to change: the Wordle statistics already match wordle.html.'
+        : 'Nothing to add: every result in the paste is already on its page.');
     exit(0);
 }
 
@@ -550,9 +701,15 @@ foreach (GAMES as $key => [$label]) {
         $parts[] = summarize($numbers, $label);
     }
 }
-$message = $opts['message'] ?? ('post: ' . implode(', ', $parts) . '.');
+$message = $opts['message'] ?? ($toAdd
+    ? 'post: ' . implode(', ', $parts) . '.'
+    : 'build: bring the Wordle statistics up to date with the Wordle log.');
 
-say('Adding ' . count($toAdd) . ' result' . (count($toAdd) === 1 ? '' : 's') . ':');
+if ($toAdd) {
+    say('Adding ' . count($toAdd) . ' result' . (count($toAdd) === 1 ? '' : 's') . ':');
+} else {
+    say('No results to add.');
+}
 foreach (GAMES as $key => [$label, $page]) {
     $mine = array_filter($toAdd, fn($e) => $e['game'] === $key);
     usort($mine, fn($a, $b) => $b['number'] <=> $a['number']);
@@ -564,6 +721,12 @@ foreach (GAMES as $key => [$label, $page]) {
         };
         say(sprintf('  %-14s #%-5d %-11s %s -> %s', $label, $e['number'], human_date($e['date']), $detail, $page));
     }
+}
+
+if ($statsChanges) {
+    say();
+    say(STATS_PAGE . ' (Wordle section) would change:');
+    show_stat_changes($statsChanges);
 }
 
 if ($opts['dry-run']) {
@@ -582,6 +745,10 @@ if (trim($out[0] ?? '') !== 'main') {
 }
 $targets = array_map(fn($k) => GAMES[$k][1], array_keys($pages));
 $targets[] = 'sitemap.xml';
+$targets[] = STATS_PAGE;
+if (!in_array('wordle.html', $targets, true)) {
+    $targets[] = 'wordle.html';   // the statistics are read from it
+}
 git('status --porcelain --untracked-files=all -- ' . implode(' ', array_map('escapeshellarg', $targets)), $dirtyTargets);
 if ($dirtyTargets) {
     fail("These files already have uncommitted changes. Commit or stash them first:\n  " . implode("\n  ", $dirtyTargets));
@@ -646,6 +813,15 @@ foreach (GAMES as $key => [$label, $page, $url]) {
     $html = stamp_modified($html, $page, $today);
     file_put_contents("$siteDir/$page", $html);
     $sitemap = stamp_sitemap($sitemap, $url, $today);
+}
+
+// Statistics: recomputed from wordle.html as just written, whatever was added.
+if ($statsHtml !== null && is_file("$siteDir/wordle.html")) {
+    [$newStats, $changes] = update_statistics($statsHtml, wordle_stats(wordle_results((string) file_get_contents("$siteDir/wordle.html"))));
+    if ($changes) {
+        file_put_contents($statsPath, stamp_modified($newStats, STATS_PAGE, $today));
+        $sitemap = stamp_sitemap($sitemap, STATS_URL, $today);
+    }
 }
 file_put_contents($sitemapPath, $sitemap);
 
