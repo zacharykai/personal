@@ -11,18 +11,10 @@ assets/files/*
 !assets/files/scripts/
 assets/files/scripts/*.json
 art/
-catalog/
-events/
 jots/
 gratitudes/
 links/
-notes/lit
-notes/rlr
-notes/sol
-notes/ss
-offerings/
 photos/
-tools/
 vendor/
 
 ## Files
