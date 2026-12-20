@@ -936,8 +936,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         // Retrieve SMTP Credentials
 
-        $smtpUsername = getenv('FASTMAIL_SMTP_USERNAME');
-        $smtpPassword = getenv('FASTMAIL_SMTP_PASSWORD');
+        $envFile = getenv('SITE_ENV_FILE');
+        $env = $envFile ? (@parse_ini_file($envFile, false, INI_SCANNER_RAW) ?: []) : [];
+        $smtpUsername = $env['FASTMAIL_SMTP_USERNAME'] ?? getenv('FASTMAIL_SMTP_USERNAME');
+        $smtpPassword = $env['FASTMAIL_SMTP_PASSWORD'] ?? getenv('FASTMAIL_SMTP_PASSWORD');
         
         // Create New PHPMailer Instance
 
