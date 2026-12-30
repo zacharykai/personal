@@ -2484,6 +2484,18 @@
         <zk:tags>culture,personal</zk:tags>
     </url>
 
+    <url>
+        <!-- 100 Things That Made My 2026 -->
+        <zk:title>100 Things That Made My 2026</zk:title>
+        <zk:issue>67</zk:issue>
+        <loc>https://zacharykai.net/notes/26list</loc>
+        <lastmod>2026-12-30</lastmod>
+        <zk:content>what I’m grateful for in the year.</zk:content>
+        <zk:category>notes</zk:category>
+        <zk:subcategory>reflections</zk:subcategory>
+        <zk:tags>personal,reflection</zk:tags>
+    </url>
+
     <!-- OFFERINGS -->
 
     <url>
