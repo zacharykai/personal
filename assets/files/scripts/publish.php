@@ -556,6 +556,13 @@ function link_html(string $url, string $textHtml): string {
     return '<a href="' . esc_attr($url) . '"' . ($external ? ' rel="noopener"' : '') . '>' . $textHtml . '</a>';
 }
 
+/** A link address as group 2. Brackets inside it must be paired, as in Carcass_(band), or escaped with a backslash. */
+const LINK_TARGET = '((?:\\\\[()]|[^()\s>]|\((?2)?\))++)';
+
+function unescape_brackets(string $url): string {
+    return str_replace(['\\(', '\\)'], ['(', ')'], $url);
+}
+
 function inline(string $s, int $lineNo): string {
     global $errors;
     $ph = [];
@@ -572,10 +579,10 @@ function inline(string $s, int $lineNo): string {
         $alt = isset($m[2]) && !preg_match('/^\d+(x\d+)?$/', $m[2]) ? $m[2] : '';
         return $keep(image_html(trim($m[1]), $alt, $lineNo));
     }, $s);
-    $s = preg_replace_callback('/!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/',
-        fn($m) => $keep(image_html($m[2], $m[1], $lineNo)), $s);
-    $s = preg_replace_callback('/\[([^\]]+)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/',
-        fn($m) => $keep(link_html($m[2], inline($m[1], $lineNo))), $s);
+    $s = preg_replace_callback('/!\[([^\]]*)\]\(\s*<?' . LINK_TARGET . '>?(?:\s+"[^"]*")?\s*\)/',
+        fn($m) => $keep(image_html(unescape_brackets($m[2]), $m[1], $lineNo)), $s);
+    $s = preg_replace_callback('/\[([^\]]+)\]\(\s*<?' . LINK_TARGET . '>?(?:\s+"[^"]*")?\s*\)/',
+        fn($m) => $keep(link_html(unescape_brackets($m[2]), inline($m[1], $lineNo))), $s);
 
     if (preg_match('/\[\[([^\]]+)\]\]/', $s, $m)) {
         $errors[] = "Line $lineNo: Obsidian link [[{$m[1]}]] won't work on the site. Use [text](url) instead.";
