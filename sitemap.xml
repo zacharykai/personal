@@ -1915,18 +1915,6 @@
     </url>
 
     <url>
-        <!-- Broad Band: Review -->
-        <zk:title>Broad Band by Claire L. Evans</zk:title>
-        <loc>https://zacharykai.net/notes/rlr/broadband</loc>
-        <lastmod>2026-06-03</lastmod>
-        <zk:content>a review of the women who made the internet, this month’s IndieWeb Book Club pick.</zk:content>
-        <zk:category>notes</zk:category>
-        <zk:subcategory>indieweb_carnivals</zk:subcategory>
-        <zk:subsubcategory>book_club</zk:subsubcategory>
-        <zk:tags>indieweb,writing</zk:tags>
-    </url>
-
-    <url>
         <!-- Indieweb Movie Club: Apr 2025 -->
         <zk:title>Indieweb Movie Club: Apr 2025</zk:title>
         <zk:issue>9</zk:issue>
