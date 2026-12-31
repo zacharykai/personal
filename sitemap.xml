@@ -2532,6 +2532,18 @@
         <zk:tags>indieweb,personal</zk:tags>
     </url>
 
+    <url>
+        <!-- Wishing On A Star Gets You Nowhere -->
+        <zk:title>Wishing On A Star Gets You Nowhere</zk:title>
+        <zk:issue>71</zk:issue>
+        <loc>https://zacharykai.net/notes/wishing</loc>
+        <lastmod>2026-12-31</lastmod>
+        <zk:content>drowning in ideas, and doing nothing about them.</zk:content>
+        <zk:category>notes</zk:category>
+        <zk:subcategory>reflections</zk:subcategory>
+        <zk:tags>personal</zk:tags>
+    </url>
+
     <!-- OFFERINGS -->
 
     <url>
