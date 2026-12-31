@@ -25,6 +25,10 @@
  * changed, or when the profile repo has uncommitted changes (so a draft in
  * progress is never committed by accident).
  *
+ * A failed push is tried three times. If all three fail, the commit is kept and
+ * the next run pushes it, even when the list is already current. It only does
+ * that when every unpushed commit is one of this script's own.
+ *
  * Exit codes: 0 done or nothing to do, 1 the commit or push failed.
  */
 
@@ -38,6 +42,8 @@ if (PHP_SAPI !== 'cli') {
 const MARKER_START = '<!-- latest-notes:start -->';
 const MARKER_END = '<!-- latest-notes:end -->';
 const LIST_LENGTH = 5;
+const COMMIT_MESSAGE = 'update: refreshed the latest notes list.';
+const PUSH_WAITS = [0, 2, 5]; // seconds to wait before each try
 
 $siteDir = dirname(__DIR__, 3);
 
@@ -54,6 +60,42 @@ function git(string $dir, string $args, ?array &$output = null): int {
     $output = [];
     exec('git -C ' . escapeshellarg($dir) . ' ' . $args . ' 2>&1', $output, $code);
     return $code;
+}
+
+/** Pushes to GitHub, trying again after a pause if it fails. Exits 1 if every try fails. */
+function push_to_github(string $dir): void {
+    foreach (PUSH_WAITS as $i => $wait) {
+        if ($wait > 0) {
+            say("Push failed, trying again in {$wait}s...");
+            sleep($wait);
+        }
+        if (git($dir, 'push origin HEAD:main', $out) === 0) {
+            return;
+        }
+    }
+    fwrite(STDERR, 'Pushed nothing after ' . count(PUSH_WAITS) . ' tries: ' . implode(' ', $out) . PHP_EOL
+        . 'The commit is kept locally and the next run will push it. To do it now: `git -C '
+        . $dir . ' push origin main`.' . PHP_EOL);
+    exit(1);
+}
+
+/** Pushes commits an earlier run made but couldn't push. */
+function push_leftovers(string $dir, bool $dryRun): void {
+    git($dir, 'symbolic-ref --quiet --short HEAD', $branch);
+    if (($branch[0] ?? '') !== 'main' || git($dir, 'log --format=%s origin/main..HEAD', $subjects) !== 0 || !$subjects) {
+        return;
+    }
+    if (array_diff($subjects, [COMMIT_MESSAGE])) {
+        leave_alone('the list is already current, and the unpushed commits include some this script did not make');
+    }
+    $count = count($subjects);
+    if ($dryRun) {
+        say("Dry run: would push $count commit(s) left from an earlier run. Nothing changed.");
+        exit(0);
+    }
+    push_to_github($dir);
+    say("Pushed $count commit(s) left from an earlier run to GitHub.");
+    exit(0);
 }
 
 $dryRun = false;
@@ -127,6 +169,7 @@ $from = $start + strlen(MARKER_START);
 $updated = substr($readme, 0, $from) . "\n" . $list . "\n" . substr($readme, $end);
 
 if ($updated === $readme) {
+    push_leftovers($profileDir, $dryRun);
     leave_alone('the list is already current');
 }
 
@@ -152,15 +195,11 @@ if ($dryRun) {
 // ---------------------------------------------------------------------------
 
 file_put_contents($readmePath, $updated);
-if (git($profileDir, 'commit -m ' . escapeshellarg('update: refreshed the latest notes list.') . ' -- README.md', $out) !== 0) {
+if (git($profileDir, 'commit -m ' . escapeshellarg(COMMIT_MESSAGE) . ' -- README.md', $out) !== 0) {
     git($profileDir, 'checkout -- README.md');
     fwrite(STDERR, 'Commit failed: ' . implode(' ', $out) . PHP_EOL);
     exit(1);
 }
-if (git($profileDir, 'push origin HEAD:main', $out) !== 0) {
-    fwrite(STDERR, 'Pushed nothing: ' . implode(' ', $out) . PHP_EOL
-        . 'The commit is kept locally; retry with `git -C ' . $profileDir . ' push origin main`.' . PHP_EOL);
-    exit(1);
-}
+push_to_github($profileDir);
 say('Committed and pushed to GitHub.');
 exit(0);
