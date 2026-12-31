@@ -1755,17 +1755,6 @@
     </url>
 
     <url>
-        <!-- Emerging Writers Festival 2025 -->
-        <zk:title>Emerging Writers Festival (2025)</zk:title>
-        <loc>https://zacharykai.net/notes/ewf25</loc>
-        <lastmod>2026-02-13</lastmod>
-        <zk:content>notes from attending in September 2025.</zk:content>
-        <zk:category>notes</zk:category>
-        <zk:subcategory>reflections</zk:subcategory>
-        <zk:tags>writing,community</zk:tags>
-    </url>
-
-    <url>
         <!-- A Sense Of Place -->
         <zk:title>A Sense Of Place</zk:title>
         <zk:issue>22</zk:issue>
@@ -1950,28 +1939,6 @@
         <zk:subcategory>indieweb_carnivals</zk:subcategory>
         <zk:subsubcategory>movie_club</zk:subsubcategory>
         <zk:tags>indieweb,creative</zk:tags>
-    </url>
-    
-    <url>
-        <!-- Liminal Festival (2024) -->
-        <zk:title>Liminal Festival (2024)</zk:title>
-        <loc>https://zacharykai.net/notes/lf24</loc>
-        <lastmod>2025-12-17</lastmod>
-        <zk:content>what I took from the conversations.</zk:content>
-        <zk:category>notes</zk:category>
-        <zk:subcategory>reflections</zk:subcategory>
-        <zk:tags>writing,community,reflection</zk:tags>
-    </url>
-    
-    <url>
-        <!-- Mildura Writers Festival (2024) -->
-        <zk:title>Mildura Writers Festival (2024)</zk:title>
-        <loc>https://zacharykai.net/notes/mwf24</loc>
-        <lastmod>2025-12-17</lastmod>
-        <zk:content>what I learned from attending.</zk:content>
-        <zk:category>notes</zk:category>
-        <zk:subcategory>reflections</zk:subcategory>
-        <zk:tags>writing,reflection</zk:tags>
     </url>
     
     <url>
