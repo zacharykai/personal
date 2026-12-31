@@ -13,7 +13,7 @@
  * are "today". local_now() leaves the default alone, for sitebuild.php, which
  * also parses and prints other dates (feed dates, entries) that must not move.
  *
- * Used by publish.php, grid.php and sitebuild.php.
+ * Used by publish.php, grid.php, sitebuild.php and touch-dates.php.
  */
 
 /** The machine's zone as a PHP zone name, or null if it can't be worked out. */
