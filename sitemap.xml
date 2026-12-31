@@ -365,6 +365,18 @@
     </url>
 
     <url>
+        <!-- Directories -->
+        <zk:title>Directories</zk:title>
+        <loc>https://zacharykai.net/directories</loc>
+        <lastmod>2026-12-31</lastmod>
+        <zk:content>every web directory and webring I run.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>site_info</zk:subcategory>
+        <zk:subsubcategory>community</zk:subsubcategory>
+        <zk:tags>community,indieweb</zk:tags>
+    </url>
+
+    <url>
         <!-- Defaults -->
         <zk:title>Defaults</zk:title>
         <loc>https://zacharykai.net/defaults</loc>
@@ -1323,6 +1335,18 @@
         <zk:subcategory>site_info</zk:subcategory>
         <zk:subsubcategory>community</zk:subsubcategory>
         <zk:tags>community</zk:tags>
+    </url>
+
+    <url>
+        <!-- Contributing -->
+        <zk:title>Contributing</zk:title>
+        <loc>https://zacharykai.net/contributing</loc>
+        <lastmod>2026-12-31</lastmod>
+        <zk:content>how to help with my code repositories.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>site_info</zk:subcategory>
+        <zk:subsubcategory>about_site</zk:subsubcategory>
+        <zk:tags>community,indieweb</zk:tags>
     </url>
 
     <url>
