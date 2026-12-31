@@ -842,7 +842,7 @@ function bake_static_homepage(string $site_dir): void {
         }
     }
 
-    usort($posts, fn($a, $b) => strtotime($b['date_attr']) - strtotime($a['date_attr']));
+    usort($posts, fn($a, $b) => [strtotime($b['date_attr']), (int) $b['issue']] <=> [strtotime($a['date_attr']), (int) $a['issue']]);
     $latest = array_slice($posts, 0, 6);
 
     $items = '';
@@ -1590,7 +1590,7 @@ function bake_static_notes_index(string $site_dir): void {
         }
     }
 
-    usort($posts, fn($a, $b) => strtotime($b['date_attr']) - strtotime($a['date_attr']));
+    usort($posts, fn($a, $b) => [strtotime($b['date_attr']), (int) $b['issue']] <=> [strtotime($a['date_attr']), (int) $a['issue']]);
 
     $e = 'htmlspecialchars';
 
