@@ -1362,16 +1362,6 @@
     </url>
 
     <url>
-        <!-- CV -->
-        <zk:title>CV</zk:title>
-        <loc>https://zacharykai.net/cv</loc>
-        <lastmod>2026-07-22</lastmod>
-        <zk:content>a proud generalist’s skills and experiences.</zk:content>
-        <zk:category>pages</zk:category>
-        <zk:subcategory>about_me</zk:subcategory>
-    </url>
-
-    <url>
         <!-- Profiles Elsewhere -->
         <zk:title>Profiles Elsewhere</zk:title>
         <loc>https://zacharykai.net/elsewhere</loc>
