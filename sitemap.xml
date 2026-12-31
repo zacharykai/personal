@@ -2568,6 +2568,18 @@
         <zk:tags>personal</zk:tags>
     </url>
 
+    <url>
+        <!-- My 2026 Goals, In Retrospect -->
+        <zk:title>My 2026 Goals, In Retrospect</zk:title>
+        <zk:issue>72</zk:issue>
+        <loc>https://zacharykai.net/notes/26review</loc>
+        <lastmod>2026-12-31</lastmod>
+        <zk:content>the great finishing that wasn't, and what happened instead.</zk:content>
+        <zk:category>notes</zk:category>
+        <zk:subcategory>reflections</zk:subcategory>
+        <zk:tags>personal,reflection</zk:tags>
+    </url>
+
     <!-- OFFERINGS -->
 
     <url>
