@@ -656,7 +656,7 @@ function generate_rss_feeds(string $siteRoot, string $siteBaseUrl): void {
         foreach ($files as $filePath) {
             // Skip any .html file whose base name matches a subdirectory (i.e. it's an index page)
             $base = pathinfo($filePath, PATHINFO_FILENAME);
-            if (is_dir(dirname($filePath) . DIRECTORY_SEPARATOR . $base)) continue;
+            if ($base === 'index' || is_dir(dirname($filePath) . DIRECTORY_SEPARATOR . $base)) continue;
             $html = file_get_contents($filePath);
             if ($html === false) { error_log("Could not read: $filePath"); continue; }
             $entry             = extract_html_content($html, $filePath, $siteRoot, $siteBaseUrl);
