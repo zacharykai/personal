@@ -494,11 +494,16 @@ function extract_md_content(string $filePath, string $siteRoot, string $siteBase
     ];
 }
 
+// Newest first. Notes published on the same day go by issue number, highest first.
 function sort_entries_by_date(array &$entries): void {
-    usort($entries, function ($a, $b) {
+    static $issues = null;
+    $issues ??= issue_map_from_sitemap((string) @file_get_contents(dirname(__DIR__, 3) . '/sitemap.xml'));
+    $issue = fn($entry) => preg_match('#/notes/([a-z0-9-]+)$#', $entry['url'], $m) ? ($issues[$m[1]] ?? 0) : 0;
+
+    usort($entries, function ($a, $b) use ($issue) {
         $tA = !empty($a['published']) ? strtotime($a['published']) : filemtime($a['sourceFilePath']);
         $tB = !empty($b['published']) ? strtotime($b['published']) : filemtime($b['sourceFilePath']);
-        return $tB <=> $tA;
+        return [$tB, $issue($b)] <=> [$tA, $issue($a)];
     });
 }
 
