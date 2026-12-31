@@ -3,7 +3,8 @@
 /**
  * release.php
  * Runs on the server, from cron. Publishes the oldest scheduled note that's
- * due, at most one a day, from 9am in the time zone it was scheduled in.
+ * due, from 9am in the time zone it was scheduled in. Each run publishes one,
+ * so notes sharing a date go out an hour apart.
  * schedule.php sends the bundles here and installs this script.
  *
  * It holds no keys and uses no git. The site is rebuilt in a scratch copy
@@ -163,7 +164,7 @@ foreach (glob("$base/queue/[0-9]*", GLOB_ONLYDIR) ?: [] as $dir) { // sorted, so
         break;
     }
 }
-if ($next === null || trim((string) @file_get_contents("$base/last-release")) === $today) {
+if ($next === null) {
     exit(0);
 }
 $slug = $meta['slug'];
@@ -241,6 +242,5 @@ file_put_contents("$next/released.json", json_encode(['slug' => $slug, 'date' =>
 foreach ($changed as $rel) {
     put_live("$build/$rel", "$web/$rel");
 }
-file_put_contents("$base/last-release", "$today\n");
 rename($next, "$base/done/" . basename($next));
 out("Released $url" . ($issue !== null ? " as Issue No. $issue" : '') . ' (' . (count($changed) + count($images)) . ' files)');

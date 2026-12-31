@@ -17,9 +17,10 @@
  *   php assets/files/scripts/schedule.php --sync [--no-ship]     record what the server published
  *   php assets/files/scripts/schedule.php --install-server       set up or update the server's copy
  *
- * One note a day: a date can hold one draft, and --run publishes at most one
- * scheduled note per day, oldest date first. If the machine was off on the day,
- * the note goes out on the next run, dated the day it really went live.
+ * A date can hold any number of drafts, and --run publishes everything that's
+ * due, oldest date first and then by filename. If the machine was off on the
+ * day, the notes go out on the next run, dated the day they really went live.
+ * If one can't publish, the run stops there and the rest wait for the next.
  *
  * --run changes nothing and tries again next time when it can't log in to
  * origin or the server (offline, or the SSH agent is locked or its prompt went
@@ -303,7 +304,7 @@ function sync(bool $ship): void {
         } elseif ($answer === 'missing') {
             hold('Scheduled note missing', "{$b['name']} is neither waiting nor published on the server. Schedule it again, or cancel it.");
         } elseif ($b['date'] < $today) {
-            // One a day, so a wait of a day or two can be a queue. Longer is a fault.
+            // The server releases one note per hourly run, so a short wait can be a queue. Longer is a fault.
             say("The server hasn't published {$b['name']} yet.");
             if ($b['date'] < date('Y-m-d', strtotime("$today -2 days"))) {
                 hold('Scheduled note is late', "The server hasn't published {$b['name']}. Its release.log says why.");
@@ -505,11 +506,6 @@ if ($mode === 'add') {
     if (field($fm, 'Note Published') !== '') {
         fail('Clear Note Published first: it would backdate the note.');
     }
-    foreach (queue() as $q) {
-        if ($q['date'] === $date && $q['path'] !== $path) {
-            fail("$date is taken by '{$q['title']}'. Pick another day.");
-        }
-    }
     if (publish($path, '--dry-run', $out) !== 0) {
         fail("The draft isn't ready to publish:\n" . implode("\n", $out));
     }
@@ -546,7 +542,7 @@ if ($mode === 'add') {
 }
 
 // ---------------------------------------------------------------------------
-// Run: publish the oldest draft that's due
+// Run: publish every draft that's due, oldest first
 // ---------------------------------------------------------------------------
 
 $dryRun = in_array('--dry-run', $flags, true);
@@ -561,49 +557,56 @@ if (!$due) {
     say('Nothing is due.');
     exit(0);
 }
-if ((state()['published'] ?? '') === $today) {
-    say('A scheduled note already went out today. ' . count($due) . ' waiting.');
-    exit(0);
+foreach ($due as $q) {
+    say("Due: {$q['title']} ({$q['date']})");
 }
-$next = $due[0];
-say("Due: {$next['title']} ({$next['date']})");
+$titles = implode(', ', array_column($due, 'title'));
 
 // Scripts never deploy, so waiting commits that only touch them don't matter.
 if (!nothing_unshipped()) {
-    hold("On hold: {$next['title']}", 'The site has commits that aren\'t deployed yet. Ship them, and this publishes on the next run.');
+    hold("On hold: $titles", 'The site has commits that aren\'t deployed yet. Ship them, and this publishes on the next run.');
 }
 if ($dryRun) {
-    publish($next['path'], '--dry-run', $out);
-    say(implode("\n", $out));
+    foreach ($due as $q) {
+        publish($q['path'], '--dry-run', $out);
+        say(implode("\n", $out));
+    }
     exit(0);
 }
 
 // Try both logins before publish commits anything. An SSH agent may ask the
 // user to approve each use of a key, so say what the prompt is for, and wait.
 if ((state()['asked'] ?? '') !== $today) {
-    notify("Publishing soon: {$next['title']}", 'If your SSH agent asks, approve it so the note can go out.');
+    notify("Publishing soon: $titles", 'If your SSH agent asks, approve it so this can go out.');
     set_state(['asked' => $today]);
 }
 $hint = 'Check you\'re online and your SSH agent is unlocked, and approve it if it asks. It tries again on the next run.';
 if (run('GIT_SSH_COMMAND=' . escapeshellarg('ssh -o BatchMode=yes -o ConnectTimeout=15')
     . ' timeout ' . LOGIN_WAIT . ' git -C ' . escapeshellarg($siteDir) . ' ls-remote origin HEAD', $out) !== 0) {
-    hold("On hold: {$next['title']}", "Can't log in to the git remote. $hint");
+    hold("On hold: $titles", "Can't log in to the git remote. $hint");
 }
 if (run('timeout ' . LOGIN_WAIT . ' ' . escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg("$siteDir/deploy.php") . ' --check', $out) !== 0) {
-    hold("On hold: {$next['title']}", "Can't log in to the server. $hint");
+    hold("On hold: $titles", "Can't log in to the server. $hint");
 }
 
-$code = publish($next['path'], '--yes', $out);
-say(implode("\n", $out));
+$exit = 0;
+foreach ($due as $q) {
+    // A deploy that stopped partway, or a commit made meanwhile, holds the rest back.
+    if (!nothing_unshipped()) {
+        hold("On hold: {$q['title']}", 'The site has commits that aren\'t deployed yet. Ship them, and this publishes on the next run.');
+    }
+    $code = publish($q['path'], '--yes', $out);
+    say(implode("\n", $out));
 
-$fm = parse_frontmatter(split_draft(file_get_contents($next['path']))[0]);
-if (strcasecmp(field($fm, 'Note Status'), 'Published') !== 0) {
-    $why = preg_grep('/^Error: /', $out);
-    hold("Couldn't publish: {$next['title']}", $why ? substr(end($why), 7) : 'See the log for why.');
+    $fm = parse_frontmatter(split_draft(file_get_contents($q['path']))[0]);
+    if (strcasecmp(field($fm, 'Note Status'), 'Published') !== 0) {
+        $why = preg_grep('/^Error: /', $out);
+        hold("Couldn't publish: {$q['title']}", $why ? substr(end($why), 7) : 'See the log for why.');
+    }
+    if ($code === 1) {
+        hold("Not live yet: {$q['title']}", 'It\'s committed, but the deploy failed. Run ship.php to finish.');
+    }
+    notify("Published: {$q['title']}", field($fm, 'Note URL') . ($code === 2 ? ' (a push failed; the next ship retries it)' : ''));
+    $exit = max($exit, $code);
 }
-set_state(['published' => $today]);
-if ($code === 1) {
-    hold("Not live yet: {$next['title']}", 'It\'s committed, but the deploy failed. Run ship.php to finish.');
-}
-notify("Published: {$next['title']}", field($fm, 'Note URL') . ($code === 2 ? ' (a push failed; the next ship retries it)' : ''));
-exit($code);
+exit($exit);
