@@ -22,8 +22,11 @@
  * After a successful deploy it also refreshes the latest-notes list in the
  * GitHub profile README (see profile-readme.php).
  *
- * Ships nothing, not even a push, when HEAD is already live and no extra paths
- * are given; retry a failed push with `git push origin main`.
+ * A remote whose push fails is tried three times. If it still fails, it's noted
+ * in .git/ship-push-failed, and the next ship tries it again.
+ *
+ * Ships nothing when HEAD is already live and no extra paths are given, except
+ * to retry remotes whose last push failed.
  *
  * Exit codes: 0 all done, 2 deployed (or --no-deploy) but a push failed,
  * 1 anything else.
@@ -37,6 +40,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 const LIVE_REF = 'refs/deploy/live';
+const PUSH_WAITS = [0, 2, 5]; // seconds to wait before each round of tries
 const NOT_DEPLOYED_NAMES = ['deploy.php', 'deploy-manifest.txt', 'composer.json', 'composer.lock', '.gitignore', 'README.md', 'LICENSE'];
 const NOT_DEPLOYED_PREFIXES = ['.git/', '.github/', '.vscode/', 'vendor/', 'auth/tokens/', 'assets/files/scripts/'];
 
@@ -64,6 +68,56 @@ function run(string $cmd, ?array &$output = null): int {
 function git(string $args, ?array &$output = null): int {
     global $siteDir;
     return run('git -C ' . escapeshellarg($siteDir) . ' ' . $args, $output);
+}
+
+/** The file listing remotes whose last push failed, one URL per line. */
+function push_failed_file(): string {
+    git('rev-parse --absolute-git-dir', $out);
+    return $out[0] . '/ship-push-failed';
+}
+
+/**
+ * Pushes main to each remote, then tries the failed ones again after a pause.
+ * Records the ones that never worked for the next ship, and returns them.
+ */
+function push_to_remotes(array $urls): array {
+    $left = $urls;
+    $reasons = [];
+    foreach (PUSH_WAITS as $wait) {
+        if (!$left) {
+            break;
+        }
+        if ($wait > 0) {
+            say('  Trying ' . count($left) . " failed push(es) again in {$wait}s...");
+            sleep($wait);
+        }
+        $failed = [];
+        foreach ($left as $url) {
+            if (git('push ' . escapeshellarg($url) . ' HEAD:main', $out) === 0) {
+                say("  ok      $url");
+            } else {
+                say("  FAILED  $url");
+                $failed[] = $url;
+                $reasons[$url] = $out;
+            }
+        }
+        $left = $failed;
+    }
+    foreach ($left as $url) {
+        say();
+        say("  Why $url failed:");
+        foreach ($reasons[$url] as $line) {
+            say("    $line");
+        }
+    }
+    $file = push_failed_file();
+    if ($left) {
+        file_put_contents($file, implode("\n", $left) . "\n");
+    } elseif (is_file($file)) {
+        unlink($file);
+    }
+    git('fetch --quiet origin');
+    return $left;
 }
 
 function not_deployed(string $rel): bool {
@@ -123,9 +177,25 @@ if ($opts['since'] !== null) {
 git('rev-parse HEAD', $out);
 $head = $out[0];
 
+git('config --get-all remote.origin.pushurl', $pushUrls);
+$pushUrls = $pushUrls ?: ['origin'];
+
 if ($base === $head && !$extras) {
     say('Nothing to ship: ' . substr($head, 0, 7) . ' is already live.');
-    exit(0);
+    $file = push_failed_file();
+    $missed = is_file($file)
+        ? array_values(array_intersect($pushUrls, file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)))
+        : [];
+    if (!$missed) {
+        exit(0);
+    }
+    say();
+    if ($opts['dry-run']) {
+        say('Dry run: would retry the last ship\'s failed push to ' . implode(', ', $missed) . '.');
+        exit(0);
+    }
+    say('Retrying the last ship\'s failed pushes...');
+    exit(push_to_remotes($missed) ? 2 : 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -175,9 +245,6 @@ if ($deployFiles && !$opts['no-deploy']) {
     }
 }
 
-git('config --get-all remote.origin.pushurl', $pushUrls);
-$pushUrls = $pushUrls ?: ['origin'];
-
 // ---------------------------------------------------------------------------
 // Report the plan
 // ---------------------------------------------------------------------------
@@ -226,18 +293,9 @@ if ($opts['dry-run']) {
 // Push to every remote
 // ---------------------------------------------------------------------------
 
-$pushFailed = [];
 say();
 say('Pushing...');
-foreach ($pushUrls as $url) {
-    if (git('push ' . escapeshellarg($url) . ' HEAD:main', $out) === 0) {
-        say("  ok      $url");
-    } else {
-        say("  FAILED  $url");
-        $pushFailed[] = $url;
-    }
-}
-git('fetch --quiet origin');
+$pushFailed = push_to_remotes($pushUrls);
 
 // ---------------------------------------------------------------------------
 // Deploy, then record what's live
@@ -273,7 +331,7 @@ if ($opts['no-deploy']) {
 say();
 say('Done.');
 say('  Pushed:  ' . (count($pushUrls) - count($pushFailed)) . '/' . count($pushUrls) . ' remotes'
-    . ($pushFailed ? ' (failed: ' . implode(', ', $pushFailed) . '; retry with `git push origin main`)' : ''));
+    . ($pushFailed ? ' (failed: ' . implode(', ', $pushFailed) . '; the next ship retries, or run `git push origin main`)' : ''));
 say("  Deploy:  $deployState");
 
 // Refresh the latest-notes list in the GitHub profile README once the new
