@@ -1350,6 +1350,18 @@
     </url>
 
     <url>
+        <!-- Repositories -->
+        <zk:title>Repositories</zk:title>
+        <loc>https://zacharykai.net/repositories</loc>
+        <lastmod>2026-12-31</lastmod>
+        <zk:content>a map of my public code repositories.</zk:content>
+        <zk:category>pages</zk:category>
+        <zk:subcategory>site_info</zk:subcategory>
+        <zk:subsubcategory>about_site</zk:subsubcategory>
+        <zk:tags>community,indieweb</zk:tags>
+    </url>
+
+    <url>
         <!-- CV -->
         <zk:title>CV</zk:title>
         <loc>https://zacharykai.net/cv</loc>
