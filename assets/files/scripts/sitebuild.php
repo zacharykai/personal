@@ -346,6 +346,18 @@ function update_currently_reading(string $site_dir, string $cache_file): void {
 // Shared: RSS feed generation
 // ---------------------------------------------------------------------------
 
+/**
+ * An element's HTML (or the whole document's), the same whichever libxml PHP has: older ones write curly
+ * quotes and emoji as entities, newer ones add the encoding hint as a comment.
+ */
+function node_html(DOMDocument $dom, ?DOMNode $node = null): string {
+    $html = str_replace('<!--?xml encoding="UTF-8"-->', '', (string) $dom->saveHTML($node));
+    return preg_replace_callback('/&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);/i', function (array $m): string {
+        $char = html_entity_decode($m[0], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return strlen($char) > 1 && $char !== $m[0] && $char !== "\u{A0}" ? $char : $m[0]; // only non-ASCII characters
+    }, $html);
+}
+
 function extract_html_content(string $htmlContent, string $filePath, string $siteRoot, string $siteBaseUrl): array {
     $dom = new DOMDocument();
     libxml_use_internal_errors(true);
@@ -379,7 +391,7 @@ function extract_html_content(string $htmlContent, string $filePath, string $sit
     if ($eContentNodes->length > 0) {
         $contentNode = $eContentNodes->item(0);
     }
-    $entry['content'] = $contentNode ? $dom->saveHTML($contentNode) : '';
+    $entry['content'] = $contentNode ? node_html($dom, $contentNode) : '';
 
     $relativePath = str_replace($siteRoot, '', $filePath);
     $relativePath = str_replace('\\', '/', $relativePath);
@@ -414,7 +426,7 @@ function convert_relative_to_absolute(string $html, string $baseUrl): string {
         }
     }
 
-    return preg_replace('/<\?xml[^>]*?>\s*/', '', $dom->saveHTML());
+    return preg_replace('/<\?xml[^>]*?>\s*/', '', node_html($dom));
 }
 
 function collect_html_files(string $directory): array {
@@ -503,7 +515,8 @@ function sort_entries_by_date(array &$entries): void {
     usort($entries, function ($a, $b) use ($issue) {
         $tA = !empty($a['published']) ? strtotime($a['published']) : filemtime($a['sourceFilePath']);
         $tB = !empty($b['published']) ? strtotime($b['published']) : filemtime($b['sourceFilePath']);
-        return [$tB, $issue($b)] <=> [$tA, $issue($a)];
+        // The address settles ties, so every machine lists entries in the same order.
+        return [$tB, $issue($b), $b['url']] <=> [$tA, $issue($a), $a['url']];
     });
 }
 

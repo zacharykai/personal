@@ -19,6 +19,9 @@
  * git can't see (photos, art, feeds). Deleted and renamed-away files are listed
  * but left on the server.
  *
+ * Notes the server published on schedule are recorded and committed first (see
+ * schedule.php), so a ship never puts older pages over them.
+ *
  * After a successful deploy it also refreshes the latest-notes list in the
  * GitHub profile README (see profile-readme.php).
  *
@@ -158,6 +161,15 @@ foreach (array_slice($argv, 1) as $arg) {
 git('symbolic-ref --quiet --short HEAD', $out);
 if (($out[0] ?? '') !== 'main') {
     fail('Not on main (on ' . ($out[0] ?? 'a detached HEAD') . '). Switch to main before shipping.');
+}
+
+// A note the server has published but this repo hasn't recorded isn't in these
+// pages yet, so deploying them would take it off the listings and the sitemap.
+if (!getenv('SCHEDULE_RUN') && !$opts['dry-run']) {
+    passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/schedule.php') . ' --sync --no-ship', $syncCode);
+    if ($syncCode !== 0) {
+        fail('Notes published by the server have to be recorded here first (see above).');
+    }
 }
 
 if ($opts['since'] !== null) {

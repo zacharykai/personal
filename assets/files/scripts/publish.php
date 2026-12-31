@@ -14,6 +14,14 @@
  *   --dry-run      Check the draft and show what would happen; change nothing.
  *   --no-preview   Skip the local preview before the publish prompt.
  *   --no-deploy    Commit and push, but don't upload to the server.
+ *   --yes          Publish without asking or previewing, for schedule.php. New
+ *                  tags and groups are still refused, and so is a publish that
+ *                  would mix with staged files or uncommitted edits.
+ *   --bundle=<dir> Render the note into <dir> for the server to release later,
+ *                  and change nothing else (see schedule.php).
+ *   --released=<dir> --date=<YYYY-MM-DD> [--issue=<n>]
+ *                  Record a note the server has already released from the bundle
+ *                  in <dir>: same text, date and Issue. Commits; doesn't ship.
  *   -m "message"   Use this commit message instead of the generated one.
  *
  * Draft frontmatter (vault style; list or plain values both work):
@@ -29,7 +37,7 @@
  *   Note Blurb        optional sitemap line (defaults to the description)
  *   Note Published    optional, to backdate a new note
  * Written back after publishing: Note Status, Note Type, Note Published,
- * Note Updated, Note URL, Note Issue.
+ * Note Updated, Note URL, Note Issue. Note Scheduled (see schedule.php) is removed.
  *
  * Issue: a new note (other than list-* or newsletter-*) takes the next number
  * from the counter file next-issue.txt, which is then incremented; the number
@@ -59,26 +67,19 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
+require_once __DIR__ . '/draft-lib.php';
 require_once __DIR__ . '/footer-lib.php';
 require_once __DIR__ . '/issue-lib.php';
+require_once __DIR__ . '/release-lib.php';
 require_once __DIR__ . '/time-lib.php';
 
 // "Today" below is the machine's local date, not PHP's default UTC.
 use_local_timezone();
 
-const SITE_URL = 'https://zacharykai.net';
 const WORDS_PER_MINUTE = 238;
 const SNAPSHOT_EXTENSIONS = ['html', 'xml'];
 const SKIP_DIRS = ['.git', 'vendor', 'node_modules'];
 const IMAGE_WIDTH = 900;
-
-// Sitemap groups whose notes are also listed on a collection page, under an
-// <h3> with this id and heading inside the page's Entries section.
-const COLLECTION_GROUPS = [
-    'indieweb_carnival' => ['collections/iwc.html', 'indieweb-carnival', 'IndieWeb Carnival'],
-    'indieweb_fiction_carnival' => ['collections/iwc.html', 'indieweb-fiction-carnival', 'IndieWeb Fiction Carnival'],
-    'bear_blog_carnival' => ['collections/iwc.html', 'bear-blog-carnival', 'Bear Blog Carnival'],
-];
 
 $siteDir = dirname(__DIR__, 3);
 $errors = [];
@@ -115,29 +116,24 @@ function git(string $args, ?array &$output = null): int {
     return run('git -C ' . escapeshellarg($siteDir) . ' ' . $args, $output);
 }
 
-function esc(string $s): string {
-    return htmlspecialchars($s, ENT_NOQUOTES | ENT_HTML5, 'UTF-8', false);
-}
-
 function esc_attr(string $s): string {
     return htmlspecialchars($s, ENT_COMPAT | ENT_HTML5, 'UTF-8', false);
-}
-
-function human_date(string $ymd): string {
-    return date('j M Y', strtotime($ymd));
 }
 
 // ---------------------------------------------------------------------------
 // Arguments
 // ---------------------------------------------------------------------------
 
-$opts = ['dry-run' => false, 'no-preview' => false, 'no-deploy' => false, 'message' => null];
+$opts = ['dry-run' => false, 'no-preview' => false, 'no-deploy' => false, 'yes' => false, 'message' => null,
+    'bundle' => null, 'released' => null, 'date' => null, 'issue' => null];
 $draftArg = null;
 for ($i = 1; $i < count($argv); $i++) {
     $arg = $argv[$i];
     if ($arg === '-m') {
         $opts['message'] = $argv[++$i] ?? fail('-m needs a message.');
-    } elseif (in_array(ltrim($arg, '-'), ['dry-run', 'no-preview', 'no-deploy'], true) && str_starts_with($arg, '--')) {
+    } elseif (preg_match('/^--(bundle|released|date|issue)=(.+)$/', $arg, $m)) {
+        $opts[$m[1]] = $m[2];
+    } elseif (in_array(ltrim($arg, '-'), ['dry-run', 'no-preview', 'no-deploy', 'yes'], true) && str_starts_with($arg, '--')) {
         $opts[ltrim($arg, '-')] = true;
     } elseif (str_starts_with($arg, '-')) {
         fail("Unknown option: $arg");
@@ -145,8 +141,17 @@ for ($i = 1; $i < count($argv); $i++) {
         $draftArg = $arg;
     }
 }
+if ($opts['released'] !== null) {
+    $opts['yes'] = true;
+    if (!is_file($opts['released'] . '/draft.md') || !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $opts['date'])) {
+        fail('--released needs a bundle folder and a --date.');
+    }
+}
+if ($opts['yes']) {
+    $opts['no-preview'] = true;
+}
 if ($draftArg === null) {
-    fail('No draft given. Usage: publish path/to/draft.md [--dry-run] [--no-preview] [--no-deploy] [-m "message"]');
+    fail('No draft given. Usage: publish path/to/draft.md [--dry-run] [--no-preview] [--no-deploy] [--yes] [-m "message"]');
 }
 
 // ---------------------------------------------------------------------------
@@ -180,81 +185,17 @@ $vaultRoot = find_vault_root(dirname($draftPath));
 // Frontmatter
 // ---------------------------------------------------------------------------
 
-/** Splits a draft into [frontmatter lines, body]. */
-function split_draft(string $text): array {
-    $text = str_replace("\r\n", "\n", $text);
-    if (!preg_match('/\A---\n(.*?)\n---\n?(.*)\z/s', $text, $m)) {
-        return [[], $text];
+// Notes the server has released since the last run come first, so this one
+// builds on them and takes the Issue after theirs.
+if (!getenv('SCHEDULE_RUN') && !$opts['dry-run']) {
+    passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/schedule.php') . ' --sync --no-ship', $syncCode);
+    if ($syncCode !== 0) {
+        fail('Notes released by the server have to be recorded here first (see above).');
     }
-    return [explode("\n", $m[1]), $m[2]];
 }
 
-/** Strips one pair of matching YAML quotes, unescaping as YAML does. */
-function unquote(string $v): string {
-    $v = trim($v);
-    if (strlen($v) >= 2 && $v[0] === '"' && str_ends_with($v, '"')) {
-        return stripcslashes(substr($v, 1, -1));
-    }
-    if (strlen($v) >= 2 && $v[0] === "'" && str_ends_with($v, "'")) {
-        return str_replace("''", "'", substr($v, 1, -1));
-    }
-    return $v;
-}
-
-/** Parses the simple YAML Obsidian writes: scalars, inline [lists] and "- item" lists. */
-function parse_frontmatter(array $lines): array {
-    $fields = [];
-    $key = null;
-    foreach ($lines as $line) {
-        if (preg_match('/^\s+-\s*(.*)$/', $line, $m) && $key !== null) {
-            $fields[$key][] = unquote($m[1]);
-        } elseif (preg_match('/^([^\s:#][^:]*):\s*(.*)$/', $line, $m)) {
-            $key = trim($m[1]);
-            $value = trim($m[2]);
-            if ($value === '') {
-                $fields[$key] = [];
-            } elseif (str_starts_with($value, '[') && str_ends_with($value, ']')) {
-                $fields[$key] = array_values(array_filter(array_map(
-                    fn($v) => unquote($v), explode(',', substr($value, 1, -1))
-                ), 'strlen'));
-            } else {
-                $fields[$key] = [unquote($value)];
-            }
-        }
-    }
-    return $fields;
-}
-
-function field(array $fields, string $key): string {
-    return trim($fields[$key][0] ?? '');
-}
-
-/** Replaces (or appends) a frontmatter key, written in the vault's list style. */
-function set_frontmatter(array $lines, string $key, string $value, bool $asList = true): array {
-    $new = $asList ? ["$key:", "  - $value"] : ["$key: $value"];
-    $out = [];
-    $placed = false;
-    $skipping = false;
-    foreach ($lines as $line) {
-        if ($skipping && preg_match('/^\s+-/', $line)) {
-            continue;
-        }
-        $skipping = false;
-        if (preg_match('/^' . preg_quote($key, '/') . ':/', $line)) {
-            array_push($out, ...$new);
-            $placed = true;
-            $skipping = true;
-            continue;
-        }
-        $out[] = $line;
-    }
-    if (!$placed) {
-        array_push($out, ...$new);
-    }
-    return $out;
-}
-
-$draftText = file_get_contents($draftPath);
+// A released note is recorded as it went out, even if the draft has changed since.
+$draftText = file_get_contents($opts['released'] !== null ? $opts['released'] . '/draft.md' : $draftPath);
 [$fmLines, $body] = split_draft($draftText);
 $fm = parse_frontmatter($fmLines);
 
@@ -322,66 +263,6 @@ preg_match_all('#<zk:subcategory>' . preg_quote($section, '#') . '</zk:subcatego
 $knownGroups = array_unique($m[1]);
 $newGroup = $group !== '' && $section !== '' && !in_array($group, $knownGroups, true);
 
-/** Returns [start, length] of the <url> block for $url in the sitemap, or null. */
-function find_entry(string $xml, string $url): ?array {
-    $loc = strpos($xml, '<loc>' . $url . '</loc>');
-    if ($loc === false) {
-        return null;
-    }
-    $start = strrpos(substr($xml, 0, $loc), '    <url>');
-    $end = strpos($xml, "    </url>\n", $loc);
-    if ($start === false || $end === false) {
-        return null;
-    }
-    return [$start, $end + strlen("    </url>\n") - $start];
-}
-
-function sitemap_entry(string $title, string $url, string $lastmod, string $blurb, string $section, string $group, array $tags, ?int $issue = null): string {
-    $x = fn($s) => htmlspecialchars($s, ENT_XML1 | ENT_NOQUOTES, 'UTF-8');
-    $comment = str_replace('--', '–', $title);
-    return "    <url>\n"
-        . "        <!-- $comment -->\n"
-        . "        <zk:title>{$x($title)}</zk:title>\n"
-        . ($issue !== null ? "        <zk:issue>$issue</zk:issue>\n" : '')
-        . "        <loc>$url</loc>\n"
-        . "        <lastmod>$lastmod</lastmod>\n"
-        . "        <zk:content>{$x($blurb)}</zk:content>\n"
-        . "        <zk:category>notes</zk:category>\n"
-        . "        <zk:subcategory>$section</zk:subcategory>\n"
-        . ($group !== '' ? "        <zk:subsubcategory>$group</zk:subsubcategory>\n" : '')
-        . "        <zk:tags>" . implode(',', $tags) . "</zk:tags>\n"
-        . "    </url>\n";
-}
-
-/**
- * Lists the note on a collection page: inside the Entries section, under the
- * group's <h3> (added at the end if it's missing), newest first. An existing
- * entry for the note is replaced where it stands. Returns null if the page has
- * no Entries section.
- */
-function collection_with_entry(string $html, string $headingId, string $heading, string $href, string $li): ?string {
-    $open = strpos($html, '<!-- Entries -->');
-    $close = $open === false ? false : strpos($html, '</section>', $open);
-    if ($close === false) {
-        return null;
-    }
-    $entries = substr($html, $open, $close - $open);
-    $pad = str_repeat(' ', 20);
-    $existing = '#^ *<li><a href="' . preg_quote($href, '#') . '">.*</li>$#m';
-    if (preg_match($existing, $entries)) {
-        $entries = preg_replace($existing, "$pad    $li", $entries, 1);
-    } elseif (preg_match('#<h3 id="' . preg_quote($headingId, '#') . '">[^\n]*\n\s*<ul>\n#', $entries, $m, PREG_OFFSET_CAPTURE)) {
-        $at = $m[0][1] + strlen($m[0][0]);
-        $entries = substr_replace($entries, "$pad    $li\n", $at, 0);
-    } else {
-        $entries = rtrim($entries, " \n") . "\n"
-            . "$pad<h3 id=\"$headingId\">" . esc($heading) . "</h3>\n"
-            . "$pad<ul>\n$pad    $li\n$pad</ul>\n"
-            . str_repeat(' ', 16);
-    }
-    return substr_replace($html, $entries, $open, $close - $open);
-}
-
 // ---------------------------------------------------------------------------
 // New note or update?
 // ---------------------------------------------------------------------------
@@ -409,6 +290,12 @@ if ($slug !== '' && is_file($notePath)) {
         $published = date('Y-m-d', $ts);
     }
 }
+if ($opts['released'] !== null) {
+    if ($isUpdate) {
+        $errors[] = "notes/$slug.html is already here, so there's nothing to record.";
+    }
+    $published = $opts['date'];
+}
 $updated = $isUpdate ? $today : $published;
 
 // ---------------------------------------------------------------------------
@@ -431,6 +318,12 @@ if ($issue === null && $slug !== '' && issue_eligible($slug) && !$isUpdate) {
     } else {
         $issueFromCounter = true;
     }
+    if ($opts['released'] !== null) {
+        $issue = (int) $opts['issue'];
+        if ($issue < 1 || in_array($issue, issue_map_from_sitemap($sitemap), true)) {
+            $errors[] = "The server gave this note Issue No. $issue, which isn't free here. Renumber one of the two by hand.";
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -441,7 +334,11 @@ $images = []; // destination (site-relative) => ['op' => resize|webp|copy, 'sour
 
 function resolve_image(string $name): ?string {
     global $draftPath, $vaultRoot;
+    global $opts;
     $candidates = [dirname($draftPath) . '/' . $name];
+    if ($opts['released'] !== null) {
+        array_unshift($candidates, $opts['released'] . '/originals/' . basename($name));
+    }
     if ($vaultRoot) {
         $candidates[] = $vaultRoot . '/' . $name;
         $candidates[] = $vaultRoot . '/admin/files/' . $name;
@@ -817,20 +714,17 @@ if ($commitCount !== '' && $commitHash !== '') {
     putenv('SITE_COMMIT_HASH');
 }
 
-$noteHtml = strtr(issue_fill(file_get_contents(__DIR__ . '/templates/note.html'), $issue), [
+$noteTemplate = strtr(file_get_contents(__DIR__ . '/templates/note.html'), [
     '{{SLUG}}' => $slug,
     '{{TITLE}}' => esc($title),
     '{{DESCRIPTION}}' => esc_attr($description),
-    '{{PUBLISHED}}' => $published,
-    '{{UPDATED}}' => $updated,
-    '{{PUBLISHED_HUMAN}}' => human_date($published),
-    '{{UPDATED_HUMAN}}' => human_date($updated),
     '{{READING_MINUTES}}' => (string) $readingMinutes,
     '{{WORD_COUNT}}' => (string) $wordCount,
     '{{TAG_LINKS}}' => $tagLinks,
     '{{BODY}}' => $bodyHtml,
     '{{FOOTER}}' => render_footer(commit_footer_html()), // footer-lib.php; the commit line comes from the env vars above
 ]);
+$noteHtml = stamp_note($noteTemplate, $published, $updated, $issue);
 
 $entry = sitemap_entry($title, $noteUrl, $updated, $blurb, $section, $group, $tags, $issue);
 
@@ -874,6 +768,34 @@ if ($opts['dry-run']) {
     exit(0);
 }
 
+// ---------------------------------------------------------------------------
+// Bundle: everything the server needs to release this note by itself
+// ---------------------------------------------------------------------------
+
+if ($opts['bundle'] !== null) {
+    if ($isUpdate || $newGroup || $newTags) {
+        fail('Only a new note with existing tags and groups can be bundled.');
+    }
+    $dir = $opts['bundle'];
+    @mkdir("$dir/originals", 0755, true);
+    foreach ($images as $dest => $job) {
+        @mkdir(dirname("$dir/files/$dest"), 0755, true);
+        $in = $job['op'] === 'webp' ? "$dir/files/{$job['source']}" : $job['source'];
+        if (($imageError = make_image($job['op'], $in, "$dir/files/$dest")) !== null) {
+            fail("Image $dest: $imageError");
+        }
+        copy($job['from'], "$dir/originals/" . basename($job['from']));
+    }
+    file_put_contents("$dir/draft.md", $draftText);
+    file_put_contents("$dir/draft-path.txt", $draftPath . "\n");
+    file_put_contents("$dir/note.html", $noteTemplate);
+    file_put_contents("$dir/meta.json", json_encode([
+        'slug' => $slug, 'title' => $title, 'blurb' => $blurb, 'section' => $section, 'group' => $group,
+        'tags' => $tags, 'next_issue' => $issue, 'timezone' => date_default_timezone_get(),
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+    exit(0);
+}
+
 if ($newGroup && !ask("New sitemap group '$group' in '$section' — create it?")) {
     fail("Stopped: '$group' isn't an existing group. Fix Note Group, or say yes to create it.");
 }
@@ -893,6 +815,10 @@ if (trim($out[0] ?? '') !== 'main') {
 }
 git('status --porcelain', $dirtyBefore);
 git('diff --cached --name-only', $stagedBefore);
+if ($opts['yes'] && $stagedBefore) {
+    fail("Files are already staged in the site repo, and --yes won't commit them unasked:\n  "
+        . implode("\n  ", $stagedBefore) . "\nCommit or unstage them first.");
+}
 
 // ---------------------------------------------------------------------------
 // Snapshot, so a "no" (or a failed build) puts every file back
@@ -952,29 +878,22 @@ file_put_contents($notePath, $noteHtml);
 $counterRel = substr(ISSUE_COUNTER_FILE, strlen($siteDir) + 1);
 if ($issueFromCounter) {
     $copiedImages[$counterRel] = file_get_contents(ISSUE_COUNTER_FILE);
-    if (!issue_counter_write($issue + 1)) {
+    if (!issue_counter_write(max($issue + 1, (int) issue_counter_read()))) {
         rollback();
         fail("Couldn't update " . basename(ISSUE_COUNTER_FILE) . '.');
     }
 }
 
-$found = find_entry($sitemap, $noteUrl);
-if ($found) {
-    $sitemap = substr_replace($sitemap, $entry, $found[0], $found[1]);
-} else {
-    $marker = "    <!-- OFFERINGS -->";
-    if (!str_contains($sitemap, $marker)) {
-        rollback();
-        fail("Couldn't find where notes end in sitemap.xml (looked for '<!-- OFFERINGS -->').");
-    }
-    $sitemap = str_replace($marker, $entry . "\n" . $marker, $sitemap);
+$sitemap = sitemap_with_entry($sitemap, $noteUrl, $entry);
+if ($sitemap === null) {
+    rollback();
+    fail("Couldn't find where notes end in sitemap.xml (looked for '<!-- OFFERINGS -->').");
 }
 file_put_contents($sitemapPath, $sitemap);
 
 if (isset(COLLECTION_GROUPS[$group])) {
     [$collectionRel, $headingId, $heading] = COLLECTION_GROUPS[$group];
-    $li = '<li><a href="/notes/' . $slug . '">' . esc($title) . '</a> (<time datetime="' . $published . '">'
-        . human_date($published) . '</time>) — ' . esc($blurb) . '</li>';
+    $li = collection_line($slug, $title, $published, $blurb);
     $collection = collection_with_entry(file_get_contents("$siteDir/$collectionRel"), $headingId, $heading, "/notes/$slug", $li);
     if ($collection === null) {
         rollback();
@@ -1148,8 +1067,14 @@ if ($clashes) {
         . implode("\n  ", $clashes) . "\nCommit or stash those edits, then publish again.");
 }
 
+if ($opts['yes'] && $partly) {
+    rollback();
+    fail("These files have uncommitted edits, so the note couldn't be deployed. Commit or stash them first:\n  "
+        . implode("\n  ", $partly));
+}
+
 say();
-$go = ask('Publish?');
+$go = $opts['yes'] || ask('Publish?');
 if ($server) {
     proc_terminate($server);
     proc_close($server);
@@ -1183,6 +1108,11 @@ say("Committed: $message");
 // Record the publish in the draft
 // ---------------------------------------------------------------------------
 
+if ($opts['released'] !== null) {
+    $draftText = file_get_contents($draftPath);
+    [$fmLines] = split_draft($draftText);
+    $fm = parse_frontmatter($fmLines);
+}
 $fmLines = set_frontmatter($fmLines, 'Note Status', 'Published');
 if (!isset($fm['Note Type'])) {
     $fmLines = set_frontmatter($fmLines, 'Note Type', 'Note');
@@ -1195,6 +1125,7 @@ $fmLines = set_frontmatter($fmLines, 'Note URL', $noteUrl, false);
 if ($issue !== null) {
     $fmLines = set_frontmatter($fmLines, 'Note Issue', (string) $issue, false);
 }
+$fmLines = remove_frontmatter($fmLines, 'Note Scheduled');
 [, $originalBody] = split_draft($draftText);
 file_put_contents($draftPath, "---\n" . implode("\n", $fmLines) . "\n---\n" . $originalBody);
 say('Draft updated with Note Status, Note Published' . ($isUpdate ? ', Note Updated' : '') . ($issue !== null ? ', Note URL and Note Issue.' : ' and Note URL.'));
@@ -1202,6 +1133,10 @@ say('Draft updated with Note Status, Note Published' . ($isUpdate ? ', Note Upda
 // ---------------------------------------------------------------------------
 // Ship: push to every remote, then deploy
 // ---------------------------------------------------------------------------
+
+if ($opts['released'] !== null) {
+    exit(0); // schedule.php --sync ships once it has recorded them all.
+}
 
 // Ship finds the tracked files from git; the gitignored ones (feeds, images)
 // it can't see, so name them.
