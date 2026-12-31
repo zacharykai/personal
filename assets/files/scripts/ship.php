@@ -44,7 +44,7 @@ if (PHP_SAPI !== 'cli') {
 
 const LIVE_REF = 'refs/deploy/live';
 const PUSH_WAITS = [0, 2, 5]; // seconds to wait before each round of tries
-const NOT_DEPLOYED_NAMES = ['deploy.php', 'deploy-manifest.txt', 'composer.json', 'composer.lock', '.gitignore', 'README.md', 'LICENSE'];
+const NOT_DEPLOYED_NAMES = ['deploy.php', 'deploy-manifest.txt', 'composer.json', 'composer.lock', '.gitignore', 'README.md', 'LICENSE', 'CONTRIBUTING.md'];
 const NOT_DEPLOYED_PREFIXES = ['.git/', '.github/', '.vscode/', 'vendor/', 'auth/tokens/', 'assets/files/scripts/'];
 
 $siteDir = dirname(__DIR__, 3);
