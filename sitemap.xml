@@ -2520,6 +2520,18 @@
         <zk:tags>culture,personal</zk:tags>
     </url>
 
+    <url>
+        <!-- Start An Encyclopedia -->
+        <zk:title>Start An Encyclopedia</zk:title>
+        <zk:issue>70</zk:issue>
+        <loc>https://zacharykai.net/notes/encyclopedia</loc>
+        <lastmod>2026-12-31</lastmod>
+        <zk:content>a zine fair conversation, and the case for making your own.</zk:content>
+        <zk:category>notes</zk:category>
+        <zk:subcategory>reflections</zk:subcategory>
+        <zk:tags>indieweb,personal</zk:tags>
+    </url>
+
     <!-- OFFERINGS -->
 
     <url>
