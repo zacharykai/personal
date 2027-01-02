@@ -2549,6 +2549,19 @@
         <zk:tags>personal,reflection</zk:tags>
     </url>
 
+    <url>
+        <!-- IndieWeb Fiction Carnival: Jan 2027 -->
+        <zk:title>IndieWeb Fiction Carnival: Jan 2027</zk:title>
+        <zk:issue>74</zk:issue>
+        <loc>https://zacharykai.net/notes/ifcjan27</loc>
+        <lastmod>2027-01-01</lastmod>
+        <zk:content>the prompt is: borrowed light.</zk:content>
+        <zk:category>notes</zk:category>
+        <zk:subcategory>indieweb_carnivals</zk:subcategory>
+        <zk:subsubcategory>indieweb_fiction_carnival</zk:subsubcategory>
+        <zk:tags>indieweb,writing</zk:tags>
+    </url>
+
     <!-- OFFERINGS -->
 
     <url>
