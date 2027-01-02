@@ -2575,6 +2575,18 @@
         <zk:tags>culture,indieweb</zk:tags>
     </url>
 
+    <url>
+        <!-- Thanks For Everything, IndieWeb -->
+        <zk:title>Thanks For Everything, IndieWeb</zk:title>
+        <zk:issue>76</zk:issue>
+        <loc>https://zacharykai.net/notes/indieweb</loc>
+        <lastmod>2027-01-02</lastmod>
+        <zk:content>on the community that changed my year.</zk:content>
+        <zk:category>notes</zk:category>
+        <zk:subcategory>reflections</zk:subcategory>
+        <zk:tags>community,gratitude,indieweb,personal</zk:tags>
+    </url>
+
     <!-- OFFERINGS -->
 
     <url>
