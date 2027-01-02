@@ -14,10 +14,12 @@
  *
  * Usage:
  *   php release.php --web=<web root> [--now=YYYY-MM-DD] [--dry-run]
+ *   php release.php --web=<web root> --only=<date>-<slug>
  *   php release.php --web=<web root> --check [--tz=<time zone>]
  *
  * Options:
  *   --now      Pretend it's 9am on this date, to test.
+ *   --only     Publish this one note now, at any hour (see outbox-run.php).
  *   --dry-run  Build in the scratch copy and list the files; put nothing live.
  *   --check    Rebuild with no new note, and fail unless the pages match the live site.
  *
@@ -110,7 +112,7 @@ function put_live(string $from, string $to): void {
     }
 }
 
-$opts = getopt('', ['web:', 'now:', 'dry-run', 'check', 'tz:']);
+$opts = getopt('', ['web:', 'now:', 'only:', 'dry-run', 'check', 'tz:']);
 $web = rtrim((string) ($opts['web'] ?? ''), '/');
 $build = dirname(__DIR__, 3);
 $base = dirname($build);
@@ -151,6 +153,9 @@ if (isset($opts['check'])) {
 
 $next = null;
 foreach (glob("$base/queue/[0-9]*", GLOB_ONLYDIR) ?: [] as $dir) { // sorted, so oldest first
+    if (isset($opts['only']) && basename($dir) !== $opts['only']) {
+        continue;
+    }
     $meta = json_decode((string) @file_get_contents("$dir/meta.json"), true);
     if (!is_array($meta) || !preg_match('/^(\d{4}-\d{2}-\d{2})-(.+)$/', basename($dir), $m) || $m[2] !== ($meta['slug'] ?? '')) {
         out('ERROR Skipped ' . basename($dir) . ': not a bundle.');
@@ -159,12 +164,15 @@ foreach (glob("$base/queue/[0-9]*", GLOB_ONLYDIR) ?: [] as $dir) { // sorted, so
     putenv('TZ=' . $meta['timezone']); // for the site build
     date_default_timezone_set($meta['timezone']);
     $today = $opts['now'] ?? date('Y-m-d');
-    if ($m[1] <= $today && (isset($opts['now']) || (int) date('G') >= FIRST_HOUR)) {
+    if ($m[1] <= $today && (isset($opts['now']) || isset($opts['only']) || (int) date('G') >= FIRST_HOUR)) {
         $next = $dir;
         break;
     }
 }
 if ($next === null) {
+    if (isset($opts['only'])) {
+        fail("{$opts['only']} isn't waiting, or isn't due.");
+    }
     exit(0);
 }
 $slug = $meta['slug'];

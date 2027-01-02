@@ -2,46 +2,35 @@
 <?php
 /**
  * schedule.php
- * Queues a finished draft to publish on a later date. The date lives in the
- * draft's own frontmatter (Note Scheduled: YYYY-MM-DD, Note Status: Scheduled);
- * there is no separate queue. A timer runs `--run` through the day, which hands
- * a due draft to publish.php --yes.
+ * Hands a finished draft to the server, which publishes it on a later date. The
+ * date lives in the draft's own frontmatter (Note Scheduled: YYYY-MM-DD, Note
+ * Status: Scheduled). The server's queue is the one list of what's waiting: it
+ * also takes notes sent from the Outbox page (/outbox), so this script keeps the
+ * drafts, and the copies in .git/scheduled/, matching it.
  *
  * Usage:
  *   php assets/files/scripts/schedule.php                        list what's queued
  *   php assets/files/scripts/schedule.php draft.md 2027-01-08    queue, or move the date
- *   php assets/files/scripts/schedule.php draft.md 2027-01-08 --server
- *                                                                have the server publish it
  *   php assets/files/scripts/schedule.php --cancel draft.md      back to Drafting
- *   php assets/files/scripts/schedule.php --run [--dry-run]      publish what's due
- *   php assets/files/scripts/schedule.php --sync [--no-ship]     record what the server published
+ *   php assets/files/scripts/schedule.php --run [--dry-run]      match the server, record what it published, and ship
+ *   php assets/files/scripts/schedule.php --sync [--no-ship]     the same, by hand
  *   php assets/files/scripts/schedule.php --install-server       set up or update the server's copy
  *
- * A date can hold any number of drafts, and --run publishes everything that's
- * due, oldest date first and then by filename. If the machine was off on the
- * day, the notes go out on the next run, dated the day they really went live.
- * If one can't publish, the run stops there and the rest wait for the next.
+ * The note is rendered now and sent to the server, where release.php puts it live
+ * on the day even if this machine is off. The text is fixed at that point: after
+ * editing the draft, run the same command again. A date can hold any number of
+ * notes; they go out an hour apart, from 9am.
  *
- * --run changes nothing and tries again next time when it can't log in to
- * origin or the server (offline, or the SSH agent is locked or its prompt went
- * unanswered), or when commits that haven't been
- * deployed are waiting, since publishing would send those out too. Problems
- * show as a desktop notification, once a day for each.
+ * The server has no git and no keys, so the commit and pushes wait for the next
+ * --sync. A timer runs `--run` through the day, and publish.php and ship.php sync
+ * first. Problems in a timed run show as a desktop notification, once a day for
+ * each, and it tries again next time.
  *
- * With --server the note is rendered now and sent to the server, where
- * release.php puts it live on the day even if this machine is off. The text is
- * fixed at that point: after editing the draft, run the same command again. The
- * server has no git and no keys, so the commit and pushes wait for the next
- * --sync, which --run and publish.php do first. A copy of each bundle stays in
- * .git/scheduled/ until then, and that copy is what marks a draft as the server's.
+ * Needs, in the site's .env: RELEASE_BASE (a folder on the server outside the web
+ * root), deploy.php's DEPLOY_* settings, and DRAFTS_DIR, the folder of drafts,
+ * searched without its subfolders. Only drafts in it can be scheduled.
  *
- * --server needs RELEASE_BASE in .env (a folder on the server outside the web
- * root) as well as deploy.php's DEPLOY_* settings.
- *
- * Needs DRAFTS_DIR in the site's .env: the folder of drafts, searched
- * without its subfolders. Only drafts in it can be scheduled.
- *
- * Exit codes: 0 done or nothing to do, 1 a problem, 2 live but a push failed.
+ * Exit codes: 0 done or nothing to do, 1 a problem.
  */
 
 declare(strict_types=1);
@@ -52,10 +41,12 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require_once __DIR__ . '/draft-lib.php';
-require_once __DIR__ . '/time-lib.php';
 
-use_local_timezone();
 putenv('SCHEDULE_RUN=1'); // tells publish.php that this script does the syncing
+
+// The site's time zone, wherever this machine is.
+putenv('TZ=Australia/Melbourne');
+date_default_timezone_set('Australia/Melbourne');
 
 const LIVE_REF = 'refs/deploy/live';
 const LOGIN_WAIT = 120; // seconds to wait for a login, including any approval
@@ -186,7 +177,8 @@ function hold(string $title, string $msg): never {
 
 // What release.php needs there. Sent with every bundle, so it never builds
 // with older code than this machine does.
-const SERVER_FILES = ['release.php', 'release-lib.php', 'issue-lib.php', 'sitebuild.php', 'footer-lib.php', 'time-lib.php', 'templates/footer.html'];
+const SERVER_FILES = ['release.php', 'release-lib.php', 'issue-lib.php', 'sitebuild.php', 'footer-lib.php', 'time-lib.php', 'templates/footer.html',
+    'outbox-run.php', 'outbox-lib.php', 'publish.php', 'draft-lib.php', 'templates/note.html'];
 const SSH_OPTIONS = '-o BatchMode=yes -o ConnectTimeout=15';
 
 function server_base(): string {
@@ -217,9 +209,19 @@ function send(string $options, string $from, string $to, ?array &$output = null)
         . escapeshellarg($from) . ' ' . escapeshellarg(server_name() . ":$to"), $output);
 }
 
+/** Copies a folder from the server. */
+function fetch(string $from, string $to): int {
+    return run('timeout ' . (LOGIN_WAIT * 2) . ' rsync -rt -e '
+        . escapeshellarg('ssh ' . SSH_OPTIONS . ' -p ' . (int) (setting('DEPLOY_PORT') ?: 22)) . ' '
+        . escapeshellarg(server_name() . ":$from") . ' ' . escapeshellarg($to));
+}
+
 function send_scripts(string $base): void {
     if (server('mkdir -p ' . escapeshellarg("$base/build/assets/files/scripts") . ' ' . escapeshellarg("$base/queue") . ' '
-            . escapeshellarg("$base/done") . ' ' . escapeshellarg("$base/incoming"), $out) !== 0
+            . escapeshellarg("$base/done") . ' ' . escapeshellarg("$base/incoming")
+            // The page writes requests and logins here as the web server's user, so those are shared with its group.
+            . ' && cd ' . escapeshellarg($base) . ' && mkdir -p outbox/inbox outbox/logins outbox/cancelled'
+            . ' && chgrp www-data outbox outbox/inbox outbox/logins && chmod 2750 outbox && chmod 2770 outbox/inbox outbox/logins && chmod 700 outbox/cancelled', $out) !== 0
         || send('--relative' . implode('', array_map(fn($f) => ' ' . escapeshellarg(__DIR__ . "/./$f"), array_slice(SERVER_FILES, 1))),
             __DIR__ . '/./' . SERVER_FILES[0], "$base/build/assets/files/scripts/", $out) !== 0) {
         throw new RuntimeException("Couldn't send the scripts to the server:\n" . implode("\n", $out));
@@ -233,10 +235,15 @@ function send_scripts(string $base): void {
 function send_stale_list(string $base): void {
     global $siteDir;
     $web = rtrim(setting('DEPLOY_REMOTE_BASE'), '/');
-    if (server('cd ' . escapeshellarg($web) . ' && find . -type f \\( -name "*.html" -o -name "*.md" \\) -not -path "./vendor/*" -not -path "./auth/*" -not -path "./micropub/*"', $files) !== 0) {
+    if (server('cd ' . escapeshellarg($web) . ' && find . -type f \\( -name "*.html" -o -name "*.md" \\) -not -path "./vendor/*" -not -path "./auth/*" -not -path "./micropub/*"; cd ' . escapeshellarg($base)
+            . ' && ls -d done/????-??-??-* 2>/dev/null; true', $files) !== 0) {
         throw new RuntimeException("Couldn't list the server's pages:\n" . implode("\n", $files));
     }
-    $pending = array_map(fn($b) => 'notes/' . substr($b['name'], 11) . '.html', bundles());
+    // Asked for last, so a note released meanwhile is in both lists or neither.
+    $released = preg_grep('#^done/#', $files);
+    $files = array_diff($files, $released);
+    $pending = array_map(fn($name) => 'notes/' . substr($name, 11) . '.html',
+        array_merge(array_column(bundles(), 'name'), array_map('basename', $released)));
     $stale = array_filter(array_map(fn($f) => substr($f, 2), $files),
         fn($rel) => !is_file("$siteDir/$rel") && !in_array($rel, $pending, true));
     sort($stale);
@@ -262,8 +269,8 @@ function bundles_dir(): string {
 function bundles(): array {
     $bundles = [];
     foreach (glob(bundles_dir() . '/[0-9]*', GLOB_ONLYDIR) ?: [] as $dir) {
-        $bundles[trim(file_get_contents("$dir/draft-path.txt"))]
-            = ['name' => basename($dir), 'date' => substr(basename($dir), 0, 10), 'dir' => $dir];
+        $path = trim((string) @file_get_contents("$dir/draft-path.txt"));
+        $bundles[$path !== '' ? $path : $dir] = ['name' => basename($dir), 'date' => substr(basename($dir), 0, 10), 'dir' => $dir];
     }
     return $bundles;
 }
@@ -274,42 +281,150 @@ function delete_bundle(string $dir): void {
     }
 }
 
-/** Commits every note the server has published since the last time, then ships. */
-function sync(bool $ship): void {
-    global $siteDir, $today;
-    $due = array_filter(bundles(), fn($b) => $b['date'] <= $today);
-    if (!$due) {
-        return;
+/** The draft in the vault with this slug, or null if there isn't exactly one. */
+function draft_by_slug(string $slug): ?string {
+    $found = [];
+    foreach (glob(addcslashes(drafts_dir(), '*?[]{}\\') . '/*.md') as $path) {
+        if (strtolower(field(parse_frontmatter(split_draft(file_get_contents($path))[0]), 'Note Slug')) === $slug) {
+            $found[] = $path;
+        }
     }
+    return count($found) === 1 ? $found[0] : null;
+}
+
+/** A draft's text without what scheduling itself changes, to tell if it was edited after it was sent. */
+function draft_content(string $text): string {
+    [$lines, $body] = split_draft(ltrim($text, "\u{FEFF}\n "));
+    foreach (['Note Status', 'Note Scheduled', 'Note Published', 'Note Type'] as $key) {
+        $lines = remove_frontmatter($lines, $key);
+    }
+    return trim(implode("\n", $lines)) . "\n" . trim($body);
+}
+
+/** Marks a draft as scheduled for $date, if it doesn't already say so. */
+function mark_scheduled(string $path, string $date): void {
+    $fm = parse_frontmatter(split_draft(file_get_contents($path))[0]);
+    if (field($fm, 'Note Scheduled') !== $date || strcasecmp(field($fm, 'Note Status'), 'Scheduled') !== 0) {
+        edit_draft($path, fn(array $lines) => set_frontmatter(
+            set_frontmatter($lines, 'Note Status', 'Scheduled'), 'Note Scheduled', $date, false));
+    }
+}
+
+function mark_drafting(string $path): void {
+    $fm = parse_frontmatter(split_draft(file_get_contents($path))[0]);
+    edit_draft($path, function (array $lines) use ($fm): array {
+        $lines = remove_frontmatter($lines, 'Note Scheduled');
+        return strcasecmp(field($fm, 'Note Status'), 'Scheduled') === 0
+            ? set_frontmatter($lines, 'Note Status', 'Drafting') : $lines;
+    });
+}
+
+/**
+ * Matches the copies here, and the drafts' dates, to the server's queue: notes sent,
+ * moved or cancelled from the Outbox page. Returns the notes the server has published
+ * that aren't recorded here yet, as [draft path, bundle, released.json]. Null if the
+ * server can't be reached.
+ */
+function match_server(): ?array {
+    global $siteDir;
     $base = server_base();
-    $cmd = 'cd ' . escapeshellarg($base) . ' || exit 1';
-    foreach ($due as $b) {
-        $n = escapeshellarg($b['name']);
-        $cmd .= "; echo $n \"$(cat done/$n/released.json 2>/dev/null || { [ -d queue/$n ] && echo waiting; } || echo missing)\"";
+    $cmd = 'cd ' . escapeshellarg($base) . ' || exit 1; exec 9>lock; flock 9; '
+        . 'for d in queue/????-??-??-* done/????-??-??-*; do [ -d "$d" ] || continue; '
+        . 'sum=-; [ -f "$d/draft.md" ] && sum=$(sha1sum < "$d/draft.md" | cut -c1-40); '
+        . 'echo "$d $sum $(cat "$d/released.json" 2>/dev/null)"; done; '
+        . 'for f in outbox/cancelled/*; do [ -f "$f" ] && echo "$f"; done; echo end';
+    if (server($cmd, $out) !== 0 || end($out) !== 'end') {
+        return null;
     }
-    if (server($cmd, $out) !== 0) {
-        hold('Can\'t reach the server', 'It may have published a scheduled note. Check you\'re online and your SSH agent is unlocked; the note is recorded on the next run.');
-    }
-    $answers = [];
+    $sitemap = file_get_contents("$siteDir/sitemap.xml");
+    $remote = [];
+    $cancelled = [];
     foreach ($out as $line) {
-        [$name, $answer] = explode(' ', $line, 2) + [1 => ''];
-        $answers[$name] = $answer;
+        if (preg_match('#^(queue|done)/((\d{4}-\d{2}-\d{2})-([a-z0-9-]+)) (-|[0-9a-f]{40})(?: (.*))?$#', $line, $m)) {
+            // Anything already in this repo's sitemap has been recorded.
+            if ($m[1] === 'queue' || !str_contains($sitemap, "<loc>https://zacharykai.net/notes/$m[4]</loc>")) {
+                $remote[$m[4]] = ['done' => $m[1] === 'done', 'name' => $m[2], 'date' => $m[3], 'sum' => $m[5], 'released' => json_decode($m[6] ?? '', true)];
+            }
+        } elseif (preg_match('#^outbox/cancelled/([a-z0-9-]+)$#', $line, $m)) {
+            $cancelled[] = $m[1];
+        }
+    }
+
+    $local = [];
+    foreach (bundles() as $path => $b) {
+        $local[substr($b['name'], 11)] = $b + ['path' => $path];
     }
     $released = [];
-    foreach ($due as $path => $b) {
-        $answer = $answers[$b['name']] ?? 'missing';
-        $r = json_decode($answer, true);
-        if (is_array($r)) {
-            $released[] = [$path, $b, $r];
-        } elseif ($answer === 'missing') {
-            hold('Scheduled note missing', "{$b['name']} is neither waiting nor published on the server. Schedule it again, or cancel it.");
-        } elseif ($b['date'] < $today) {
-            // The server releases one note per hourly run, so a short wait can be a queue. Longer is a fault.
-            say("The server hasn't published {$b['name']} yet.");
-            if ($b['date'] < date('Y-m-d', strtotime("$today -2 days"))) {
-                hold('Scheduled note is late', "The server hasn't published {$b['name']}. Its release.log says why.");
+    foreach ($remote as $slug => $r) {
+        $dir = bundles_dir() . '/' . $r['name'];
+        $b = $local[$slug] ?? null;
+        // The server keeps the text only of notes sent from the page. If that isn't the text here, it's newer.
+        if ($r['sum'] !== '-' && (!$b || sha1_file("{$b['dir']}/draft.md") !== $r['sum'])) {
+            $tmp = bundles_dir() . '/new';
+            delete_bundle($tmp);
+            @mkdir($tmp, 0700, true);
+            if (fetch("$base/" . ($r['done'] ? 'done' : 'queue') . "/{$r['name']}/", "$tmp/") !== 0
+                || !is_file("$tmp/draft.md") || sha1_file("$tmp/draft.md") !== $r['sum']) {
+                delete_bundle($tmp);
+                return null; // cut off, or it changed meanwhile; the next run gets it
             }
+            file_put_contents("$tmp/draft-path.txt", draft_by_slug($slug) . "\n");
+            if ($b) {
+                delete_bundle($b['dir']);
+            }
+            rename($tmp, $dir);
+            say("From the Outbox: {$r['name']}");
+        } elseif (!$b && !$r['done']) {
+            say("The server has {$r['name']}, but there's no copy of its text here.");
+            continue;
+        } elseif (!$b) {
+            hold('Note not recorded', "The server has {$r['name']}, but its text isn't there or here. Record it by hand.");
+        } elseif ($b['dir'] !== $dir) {
+            rename($b['dir'], $dir);
+            say("Moved to {$r['date']}: $slug");
         }
+        $path = trim(file_get_contents("$dir/draft-path.txt"));
+        if (!is_file($path)) {
+            $path = (string) draft_by_slug($slug); // renamed, or it hadn't synced from the phone yet
+            file_put_contents("$dir/draft-path.txt", "$path\n");
+        }
+        if ($r['done']) {
+            $released[] = [$path, ['name' => $r['name'], 'date' => $r['date'], 'dir' => $dir], $r['released'] ?? []];
+        } elseif ($path !== '') {
+            mark_scheduled($path, $r['date']);
+        }
+    }
+
+    foreach (array_diff_key($local, $remote) as $slug => $b) {
+        if (str_contains($sitemap, "<loc>https://zacharykai.net/notes/$slug</loc>")) {
+            delete_bundle($b['dir']);
+        } elseif (in_array((string) $slug, $cancelled, true)) {
+            if (is_file($b['path'])) {
+                mark_drafting($b['path']);
+            }
+            delete_bundle($b['dir']);
+            say("Cancelled from the Outbox: $slug");
+        } else {
+            hold('Scheduled note missing', "{$b['name']} is neither waiting nor published on the server. Schedule it again, or cancel it.");
+        }
+    }
+    if ($cancelled) {
+        server('cd ' . escapeshellarg("$base/outbox/cancelled") . ' && rm -f -- ' . implode(' ', array_map('escapeshellarg', $cancelled)));
+    }
+    return $released;
+}
+
+/** Matches the server, commits every note it has published since the last time, then ships. */
+function sync(bool $ship): void {
+    global $siteDir;
+    $base = server_base();
+    $released = match_server();
+    if ($released === null) {
+        if ($ship && !array_filter(bundles(), fn($b) => $b['date'] <= $GLOBALS['today'])) {
+            say('Can\'t reach the server. Nothing is known to be due, so this waits for the next run.');
+            exit(0);
+        }
+        hold('Can\'t reach the server', 'It may have published a note. Check you\'re online and your SSH agent is unlocked; it\'s recorded on the next run.');
     }
     if (!$released) {
         return;
@@ -319,9 +434,13 @@ function sync(bool $ship): void {
         hold('Published, not committed yet', 'Can\'t log in to the git remote. It tries again on the next run.');
     }
     $clean = nothing_unshipped();
-    usort($released, fn($a, $b) => [$a[2]['date'], (int) $a[2]['issue']] <=> [$b[2]['date'], (int) $b[2]['issue']]);
+    usort($released, fn($a, $b) => [$a[2]['date'] ?? '', (int) ($a[2]['issue'] ?? 0)] <=> [$b[2]['date'] ?? '', (int) ($b[2]['issue'] ?? 0)]);
     foreach ($released as [$path, $b, $r]) {
+        if (!isset($r['slug'], $r['date'])) {
+            hold('Note not recorded', "The server's record of {$b['name']} can't be read.");
+        }
         $gone = !is_file($path);
+        $edited = !$gone && draft_content(file_get_contents($path)) !== draft_content(file_get_contents("{$b['dir']}/draft.md"));
         $options = '--released=' . escapeshellarg($b['dir']) . ' --date=' . escapeshellarg($r['date'])
             . ($r['issue'] !== null ? ' --issue=' . (int) $r['issue'] : '');
         if (publish($gone ? "{$b['dir']}/draft.md" : $path, $options, $out) !== 0) {
@@ -330,11 +449,13 @@ function sync(bool $ship): void {
             hold("Live, but not committed: {$r['slug']}", $why ? substr(end($why), 7) : 'See the log for why.');
         }
         if ($gone) {
-            say("The draft has moved from $path, so its frontmatter wasn't updated.");
+            say("No single draft in the drafts folder has the slug {$r['slug']}, so its frontmatter wasn't updated.");
         }
         delete_bundle($b['dir']);
-        say("Recorded {$r['slug']}, published by the server on {$r['date']}.");
-        notify('Published by the server', "https://zacharykai.net/notes/{$r['slug']}");
+        // The server only kept the text so it could be recorded.
+        server('rm -f -- ' . escapeshellarg("$base/done/{$b['name']}/draft.md"));
+        say("Recorded {$r['slug']}, published by the server on {$r['date']}." . ($edited ? ' The draft has been edited since it was sent; what went live is the older text.' : ''));
+        notify('Published by the server', "https://zacharykai.net/notes/{$r['slug']}" . ($edited ? "\nYour draft has newer edits that aren't live." : ''));
     }
     if (!$ship) {
         return;
@@ -353,7 +474,7 @@ function sync(bool $ship): void {
 function withdraw(array $bundle): void {
     $base = server_base();
     $code = server('cd ' . escapeshellarg($base) . ' && flock lock sh -c ' . escapeshellarg(
-        'if [ -d "done/$1" ]; then exit 9; fi; rm -rf -- "queue/$1"') . ' sh ' . escapeshellarg($bundle['name']), $out);
+        'for d in done/????-??-??-"$1"; do if [ -d "$d" ]; then exit 9; fi; done; rm -rf -- queue/????-??-??-"$1"') . ' sh ' . escapeshellarg(substr($bundle['name'], 11)), $out);
     if ($code === 9) {
         fail('The server has already published that note. Run schedule --sync to record it.');
     }
@@ -377,8 +498,8 @@ function hand_over(string $path, string $date): void {
     send_stale_list($base);
     // It arrives beside the queue and moves in whole, so a cut-off upload is never published.
     if (send('--delete --exclude=/draft.md --exclude=/draft-path.txt --exclude=/originals', "$tmp/", "$base/incoming/$name/", $out) !== 0
-        || server('cd ' . escapeshellarg($base) . ' && flock lock sh -c ' . escapeshellarg('mv -T "incoming/$1" "queue/$1"')
-            . ' sh ' . escapeshellarg($name), $out) !== 0) {
+        || server('cd ' . escapeshellarg($base) . ' && flock lock sh -c ' . escapeshellarg('rm -rf -- queue/????-??-??-"$2"; rm -f -- "outbox/cancelled/$2"; mv -T "incoming/$1" "queue/$1"')
+            . ' sh ' . escapeshellarg($name) . ' ' . escapeshellarg(substr($name, 11)), $out) !== 0) {
         throw new RuntimeException("Couldn't send it to the server:\n" . implode("\n", $out));
     }
     rename($tmp, bundles_dir() . "/$name");
@@ -411,7 +532,7 @@ foreach (array_slice($argv, 1) as $arg) {
         fail("Unknown option: $arg");
     }
 }
-$usage = 'Usage: schedule [draft.md YYYY-MM-DD [--server] | --cancel draft.md | --run [--dry-run] | --sync [--no-ship] | --install-server]';
+$usage = 'Usage: schedule [draft.md YYYY-MM-DD | --cancel draft.md | --run [--dry-run] | --sync [--no-ship] | --install-server]';
 $mode = match (true) {
     !$flags && !$args => 'list',
     in_array($flags, [[], ['--server']], true) && count($args) === 2 => 'add',
@@ -447,6 +568,11 @@ if ($mode === 'install') {
         say("\nIt won't publish anything until this line is in the server's crontab (crontab -e):\n");
         say('17 * * * * ' . release_command($base) . ' >> ' . escapeshellarg("$base/release.log") . ' 2>&1');
     }
+    if (server('crontab -l | grep -F outbox-run.php | grep -v "^ *#"', $out) !== 0) {
+        say("\nThe Outbox page won't do anything until this line is there too, with the address to email when a note can't go live:\n");
+        say('*/5 * * * * ' . str_replace('release.php', 'outbox-run.php', release_command($base)) . ' --email=<address> >> '
+            . escapeshellarg("$base/outbox.log") . ' 2>&1');
+    }
     exit($code === 0 ? 0 : 1);
 }
 
@@ -463,13 +589,20 @@ if ($mode === 'list') {
         $note = !is_date($q['date']) ? '  (not a YYYY-MM-DD date, so it will never publish)'
             : ($q['date'] <= $today ? '  (due)' : '');
         if ($b = $bundles[$q['path']] ?? null) {
-            $note .= '  (on the server' . (file_get_contents($q['path']) !== file_get_contents("{$b['dir']}/draft.md")
+            $note .= '  (on the server' . (draft_content(file_get_contents($q['path'])) !== draft_content(file_get_contents("{$b['dir']}/draft.md"))
                 ? ', but the draft has changed since: schedule it again to send the new text' : '') . ')';
         }
         say("  {$q['date']}  {$q['title']}$note");
         say('              ' . basename($q['path']));
     }
     exit(0);
+}
+
+if ($mode === 'cancel' || $mode === 'add') {
+    // The Outbox page may have moved, replaced or cancelled it since the last run.
+    if (match_server() === null) {
+        fail('Can\'t reach the server, so nothing has changed. Check you\'re online and your SSH agent is unlocked.');
+    }
 }
 
 if ($mode === 'cancel') {
@@ -481,11 +614,7 @@ if ($mode === 'cancel') {
     if ($b = bundles()[$path] ?? null) {
         withdraw($b);
     }
-    edit_draft($path, function (array $lines) use ($fm): array {
-        $lines = remove_frontmatter($lines, 'Note Scheduled');
-        return strcasecmp(field($fm, 'Note Status'), 'Scheduled') === 0
-            ? set_frontmatter($lines, 'Note Status', 'Drafting') : $lines;
-    });
+    mark_drafting($path);
     say('Cancelled: ' . basename($path) . ' is back to a draft.');
     exit(0);
 }
@@ -516,97 +645,42 @@ if ($mode === 'add') {
     if (preg_grep('/^Updating:/', $out)) {
         fail('That note already exists on the site. Only new notes can be scheduled.');
     }
-    $toServer = $flags === ['--server'];
-    if ($toServer) {
-        server_base();
-    }
     if ($b = bundles()[$path] ?? null) {
         withdraw($b);
     }
     $original = file_get_contents($path);
-    edit_draft($path, fn(array $lines) => set_frontmatter(
-        set_frontmatter($lines, 'Note Status', 'Scheduled'), 'Note Scheduled', $date, false));
-    if ($toServer) {
-        try {
-            hand_over($path, $date);
-        } catch (RuntimeException $e) {
-            delete_bundle(bundles_dir() . '/new');
-            file_put_contents($path, $b ? preg_replace(['/^Note Scheduled:.*\n/m', '/^(Note Status:\s*(?:\n\s*-\s*)?)Scheduled\s*$/m'], ['', '$1Drafting'], $original) : $original);
-            fail($e->getMessage() . ($b ? "\nThe server's earlier copy was withdrawn, so the note isn't scheduled now." : ''));
+    mark_scheduled($path, $date);
+    try {
+        hand_over($path, $date);
+    } catch (RuntimeException $e) {
+        delete_bundle(bundles_dir() . '/new');
+        file_put_contents($path, $original);
+        if ($b) {
+            mark_drafting($path);
         }
+        fail($e->getMessage() . ($b ? "\nThe server's earlier copy was withdrawn, so the note isn't scheduled now." : ''));
     }
     say('Scheduled for ' . date('l j F Y', strtotime($date)) . ': ' . (field($fm, 'Note Title') ?: basename($path)));
-    say($toServer ? 'The server publishes this text, with this machine on or off. If you edit the draft, schedule it again.'
-        : 'It publishes as the draft reads on the day, so you can keep editing it.');
+    say('The server publishes this text, with this machine on or off. If you edit the draft, schedule it again.');
     exit(0);
 }
 
 // ---------------------------------------------------------------------------
-// Run: publish every draft that's due, oldest first
+// Run: what the timer does
 // ---------------------------------------------------------------------------
 
-$dryRun = in_array('--dry-run', $flags, true);
-
-if (!$dryRun) {
-    sync(true);
-}
-
-$due = array_values(array_filter(array_filter(queue(), fn($q) => !isset(bundles()[$q['path']])),
-    fn($q) => is_date($q['date']) && $q['date'] <= $today));
-if (!$due) {
-    say('Nothing is due.');
+if (in_array('--dry-run', $flags, true)) {
+    $due = array_filter(bundles(), fn($b) => $b['date'] <= $today);
+    say($due ? 'Would ask the server about: ' . implode(', ', array_column($due, 'name')) : 'Nothing is due.');
     exit(0);
 }
-foreach ($due as $q) {
-    say("Due: {$q['title']} ({$q['date']})");
-}
-$titles = implode(', ', array_column($due, 'title'));
+sync(true);
 
-// Scripts never deploy, so waiting commits that only touch them don't matter.
-if (!nothing_unshipped()) {
-    hold("On hold: $titles", 'The site has commits that aren\'t deployed yet. Ship them, and this publishes on the next run.');
-}
-if ($dryRun) {
-    foreach ($due as $q) {
-        publish($q['path'], '--dry-run', $out);
-        say(implode("\n", $out));
+// A date typed into a draft by hand does nothing until the draft is handed over.
+$handedOver = bundles();
+foreach (queue() as $q) {
+    if (!isset($handedOver[$q['path']]) && is_date($q['date']) && $q['date'] <= $today) {
+        hold("Not scheduled: {$q['title']}", "It says {$q['date']}, but the server doesn't have it. Run schedule on it, or send it from the Outbox.");
     }
-    exit(0);
 }
-
-// Try both logins before publish commits anything. An SSH agent may ask the
-// user to approve each use of a key, so say what the prompt is for, and wait.
-if ((state()['asked'] ?? '') !== $today) {
-    notify("Publishing soon: $titles", 'If your SSH agent asks, approve it so this can go out.');
-    set_state(['asked' => $today]);
-}
-$hint = 'Check you\'re online and your SSH agent is unlocked, and approve it if it asks. It tries again on the next run.';
-if (run('GIT_SSH_COMMAND=' . escapeshellarg('ssh -o BatchMode=yes -o ConnectTimeout=15')
-    . ' timeout ' . LOGIN_WAIT . ' git -C ' . escapeshellarg($siteDir) . ' ls-remote origin HEAD', $out) !== 0) {
-    hold("On hold: $titles", "Can't log in to the git remote. $hint");
-}
-if (run('timeout ' . LOGIN_WAIT . ' ' . escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg("$siteDir/deploy.php") . ' --check', $out) !== 0) {
-    hold("On hold: $titles", "Can't log in to the server. $hint");
-}
-
-$exit = 0;
-foreach ($due as $q) {
-    // A deploy that stopped partway, or a commit made meanwhile, holds the rest back.
-    if (!nothing_unshipped()) {
-        hold("On hold: {$q['title']}", 'The site has commits that aren\'t deployed yet. Ship them, and this publishes on the next run.');
-    }
-    $code = publish($q['path'], '--yes', $out);
-    say(implode("\n", $out));
-
-    $fm = parse_frontmatter(split_draft(file_get_contents($q['path']))[0]);
-    if (strcasecmp(field($fm, 'Note Status'), 'Published') !== 0) {
-        $why = preg_grep('/^Error: /', $out);
-        hold("Couldn't publish: {$q['title']}", $why ? substr(end($why), 7) : 'See the log for why.');
-    }
-    if ($code === 1) {
-        hold("Not live yet: {$q['title']}", 'It\'s committed, but the deploy failed. Run ship.php to finish.');
-    }
-    notify("Published: {$q['title']}", field($fm, 'Note URL') . ($code === 2 ? ' (a push failed; the next ship retries it)' : ''));
-    $exit = max($exit, $code);
-}
-exit($exit);
+say('Up to date with the server.');

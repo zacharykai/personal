@@ -19,6 +19,10 @@
  *                  would mix with staged files or uncommitted edits.
  *   --bundle=<dir> Render the note into <dir> for the server to release later,
  *                  and change nothing else (see schedule.php).
+ *   --site=<dir>   With --bundle, check the draft against the site in <dir>
+ *                  instead of this repo. The server uses it on the live site, so
+ *                  it needs no git and no Issue counter (see outbox-lib.php).
+ *   --text-only    Refuse a draft with images to upload.
  *   --released=<dir> --date=<YYYY-MM-DD> [--issue=<n>]
  *                  Record a note the server has already released from the bundle
  *                  in <dir>: same text, date and Issue. Commits; doesn't ship.
@@ -125,15 +129,15 @@ function esc_attr(string $s): string {
 // ---------------------------------------------------------------------------
 
 $opts = ['dry-run' => false, 'no-preview' => false, 'no-deploy' => false, 'yes' => false, 'message' => null,
-    'bundle' => null, 'released' => null, 'date' => null, 'issue' => null];
+    'bundle' => null, 'released' => null, 'date' => null, 'issue' => null, 'site' => null, 'text-only' => false];
 $draftArg = null;
 for ($i = 1; $i < count($argv); $i++) {
     $arg = $argv[$i];
     if ($arg === '-m') {
         $opts['message'] = $argv[++$i] ?? fail('-m needs a message.');
-    } elseif (preg_match('/^--(bundle|released|date|issue)=(.+)$/', $arg, $m)) {
+    } elseif (preg_match('/^--(bundle|released|date|issue|site)=(.+)$/', $arg, $m)) {
         $opts[$m[1]] = $m[2];
-    } elseif (in_array(ltrim($arg, '-'), ['dry-run', 'no-preview', 'no-deploy', 'yes'], true) && str_starts_with($arg, '--')) {
+    } elseif (in_array(ltrim($arg, '-'), ['dry-run', 'no-preview', 'no-deploy', 'yes', 'text-only'], true) && str_starts_with($arg, '--')) {
         $opts[ltrim($arg, '-')] = true;
     } elseif (str_starts_with($arg, '-')) {
         fail("Unknown option: $arg");
@@ -149,6 +153,12 @@ if ($opts['released'] !== null) {
 }
 if ($opts['yes']) {
     $opts['no-preview'] = true;
+}
+if ($opts['site'] !== null) {
+    if ($opts['bundle'] === null || !is_file($opts['site'] . '/sitemap.xml')) {
+        fail('--site needs --bundle, and a folder with the site in it.');
+    }
+    $siteDir = rtrim($opts['site'], '/');
 }
 if ($draftArg === null) {
     fail('No draft given. Usage: publish path/to/draft.md [--dry-run] [--no-preview] [--no-deploy] [--yes] [-m "message"]');
@@ -187,7 +197,7 @@ $vaultRoot = find_vault_root(dirname($draftPath));
 
 // Notes the server has released since the last run come first, so this one
 // builds on them and takes the Issue after theirs.
-if (!getenv('SCHEDULE_RUN') && !$opts['dry-run']) {
+if (!getenv('SCHEDULE_RUN') && !$opts['dry-run'] && $opts['site'] === null) {
     passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/schedule.php') . ' --sync --no-ship', $syncCode);
     if ($syncCode !== 0) {
         fail('Notes released by the server have to be recorded here first (see above).');
@@ -311,7 +321,7 @@ if ($existingEntry) {
     $issue = issue_from_entry(substr($sitemap, $existingEntry[0], $existingEntry[1]));
 }
 if ($issue === null && $slug !== '' && issue_eligible($slug) && !$isUpdate) {
-    $issue = issue_counter_read();
+    $issue = $opts['site'] !== null ? max([0, ...array_values(issue_map_from_sitemap($sitemap))]) + 1 : issue_counter_read();
     if ($issue === null) {
         $errors[] = 'The Issue counter ' . basename(ISSUE_COUNTER_FILE) . " is missing or isn't a whole number. "
             . 'Run issue-backfill.php first, or restore the file.';
@@ -365,12 +375,16 @@ function resolve_image(string $name): ?string {
 }
 
 function image_html(string $src, string $alt, int $lineNo): string {
-    global $images, $errors, $siteDir, $notePath;
+    global $images, $errors, $siteDir, $notePath, $opts;
     if (trim($alt) === '') {
         $errors[] = "Line $lineNo: image '$src' has no alt text. Write it as ![[$src|description]] or ![description]($src).";
     }
     if (preg_match('#^(https?:)?//|^/#', $src)) {
         return '<img src="' . esc_attr($src) . '" alt="' . esc_attr($alt) . '" loading="lazy">';
+    }
+    if ($opts['text-only']) {
+        $errors[] = "Line $lineNo: '$src' is an image to upload, and this only takes text. Publish it from your computer.";
+        return '';
     }
     $source = resolve_image(rawurldecode($src));
     if ($source === null) {
@@ -700,10 +714,15 @@ $tagLinks = implode(' · ', array_map(fn($t) => '<a href="/tags/' . $t . '">' . 
 // Exported as env vars so the sitebuild.php child inherits them; invalid values are dropped.
 $commitCount = '';
 $commitHash = '';
-if (git('rev-list --count HEAD', $cOut) === 0 && isset($cOut[0]) && preg_match('/^[0-9]+$/', trim($cOut[0]))) {
+if ($opts['site'] !== null) {
+    // No git here: use the commit the live notes index was built from.
+    if (preg_match('~/commit/([0-9a-f]{40})"[^>]*>(?:Built from commit )?(\d+)</a>~', existing_commit_line((string) @file_get_contents("$siteDir/notes/index.html")), $m)) {
+        [, $commitHash, $commitCount] = $m;
+    }
+} elseif (git('rev-list --count HEAD', $cOut) === 0 && isset($cOut[0]) && preg_match('/^[0-9]+$/', trim($cOut[0]))) {
     $commitCount = trim($cOut[0]);
 }
-if (git('rev-parse HEAD', $hOut) === 0 && isset($hOut[0]) && preg_match('/^[0-9a-f]{40}$/', trim($hOut[0]))) {
+if ($opts['site'] === null && git('rev-parse HEAD', $hOut) === 0 && isset($hOut[0]) && preg_match('/^[0-9a-f]{40}$/', trim($hOut[0]))) {
     $commitHash = trim($hOut[0]);
 }
 if ($commitCount !== '' && $commitHash !== '') {
@@ -774,7 +793,18 @@ if ($opts['dry-run']) {
 
 if ($opts['bundle'] !== null) {
     if ($isUpdate || $newGroup || $newTags) {
-        fail('Only a new note with existing tags and groups can be bundled.');
+        $problems = [];
+        if ($isUpdate) {
+            $problems[] = 'That note is already live. Only new notes can be handed over.';
+        }
+        if ($newGroup) {
+            $problems[] = "New Note Group '$group'. " . ($knownGroups ? "Groups in $section: " . implode(', ', $knownGroups) . '.' : "$section has no groups.");
+        }
+        if ($newTags) {
+            sort($knownTags);
+            $problems[] = 'New tags: ' . implode(', ', $newTags) . '. Existing tags: ' . implode(', ', $knownTags) . '.';
+        }
+        fail("The draft needs fixing first:\n  - " . implode("\n  - ", $problems));
     }
     $dir = $opts['bundle'];
     @mkdir("$dir/originals", 0755, true);
