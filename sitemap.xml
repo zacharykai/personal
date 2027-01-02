@@ -2562,6 +2562,19 @@
         <zk:tags>indieweb,writing</zk:tags>
     </url>
 
+    <url>
+        <!-- IndieWeb Book Club: Jan 2027 -->
+        <zk:title>IndieWeb Book Club: Jan 2027</zk:title>
+        <zk:issue>75</zk:issue>
+        <loc>https://zacharykai.net/notes/iwbcjan27</loc>
+        <lastmod>2027-01-01</lastmod>
+        <zk:content>we’re reading Fic, edited by Anne Jamison.</zk:content>
+        <zk:category>notes</zk:category>
+        <zk:subcategory>indieweb_carnivals</zk:subcategory>
+        <zk:subsubcategory>book_club</zk:subsubcategory>
+        <zk:tags>culture,indieweb</zk:tags>
+    </url>
+
     <!-- OFFERINGS -->
 
     <url>
